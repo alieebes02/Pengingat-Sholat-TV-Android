@@ -29,6 +29,13 @@ public class JSBridge {
     }
 
     @JavascriptInterface
+    public void mintaLokasiNative() {
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).runOnUiThread(() -> ((MainActivity) context).ambilLokasiNative());
+        }
+    }
+
+    @JavascriptInterface
     public void simpanLokasi(double lat, double lng) {
         simpanLokasi(lat, lng, null);
     }

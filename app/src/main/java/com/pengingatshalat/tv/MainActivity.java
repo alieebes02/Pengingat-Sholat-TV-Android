@@ -4,8 +4,11 @@ import android.Manifest;
 import android.app.AlarmManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -29,6 +32,8 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private JSBridge jsBridge;
     private ValueCallback<Uri[]> filePathCallback;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +50,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
 
         jsBridge = new JSBridge(this);
         webView.addJavascriptInterface(jsBridge, "Native");
@@ -53,15 +59,14 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                boolean izinSudahAda =
-                        ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_FINE_LOCATION)
-                                == PackageManager.PERMISSION_GRANTED
-                        || ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_COARSE_LOCATION)
-                                == PackageManager.PERMISSION_GRANTED;
-                if (!izinSudahAda) {
-                    mintaSemuaIzinRuntime();
+                boolean izinSudahAda = adaIzinLokasi();
+                if (izinSudahAda) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    pendingGeoOrigin = origin;
+                    pendingGeoCallback = callback;
+                    mintaIzinLokasi();
                 }
-                callback.invoke(origin, izinSudahAda, false);
             }
 
             @Override
@@ -79,16 +84,69 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        mintaSemuaIzinRuntime();
-        mintaIzinKhususSistem();
+        mintaIzinRuntimeAwal();
         webView.loadUrl("file:///android_asset/index.html");
         AlarmScheduler.scheduleAll(this);
     }
 
-    private void mintaSemuaIzinRuntime() {
+    public boolean adaIzinLokasi() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    public void mintaIzinLokasi() {
         List<String> needed = new ArrayList<>();
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        }
+        if (!needed.isEmpty()) {
+            ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), REQ_PERMISSIONS);
+        }
+    }
+
+    public void ambilLokasiNative() {
+        if (!adaIzinLokasi()) {
+            mintaIzinLokasi();
+            return;
+        }
+        try {
+            LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) return;
+            Location best = null;
+            for (String provider : lm.getProviders(true)) {
+                Location l = lm.getLastKnownLocation(provider);
+                if (l != null && (best == null || l.getAccuracy() < best.getAccuracy())) {
+                    best = l;
+                }
+            }
+            if (best != null) {
+                final double lat = best.getLatitude();
+                final double lng = best.getLongitude();
+                runOnUiThread(() -> {
+                    if (jsBridge != null) {
+                        jsBridge.simpanLokasi(lat, lng);
+                    }
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                                "if(typeof terimaLokasiNative==='function')terimaLokasiNative(" + lat + "," + lng + ");",
+                                null
+                        );
+                    }
+                });
+            }
+        } catch (SecurityException ignored) { }
+    }
+
+    private void mintaIzinRuntimeAwal() {
+        List<String> needed = new ArrayList<>();
+        if (!adaIzinLokasi()) {
             needed.add(Manifest.permission.ACCESS_FINE_LOCATION);
             needed.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         }
@@ -107,9 +165,6 @@ public class MainActivity extends AppCompatActivity {
         if (!needed.isEmpty()) {
             ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), REQ_PERMISSIONS);
         }
-    }
-
-    private void mintaIzinKhususSistem() {
         if (Build.VERSION.SDK_INT >= 31) {
             AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
             if (am != null && !am.canScheduleExactAlarms()) {
@@ -118,12 +173,21 @@ public class MainActivity extends AppCompatActivity {
                 } catch (Exception ignored) { }
             }
         }
-        if (!Settings.canDrawOverlays(this)) {
-            try {
-                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:" + getPackageName()));
-                startActivity(intent);
-            } catch (Exception ignored) { }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_PERMISSIONS) {
+            boolean granted = adaIzinLokasi();
+            if (pendingGeoCallback != null && pendingGeoOrigin != null) {
+                pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
+                pendingGeoCallback = null;
+                pendingGeoOrigin = null;
+            }
+            if (granted) {
+                ambilLokasiNative();
+            }
         }
     }
 
@@ -169,7 +233,7 @@ public class MainActivity extends AppCompatActivity {
         }
         webView.evaluateJavascript(
                 "(function(){ try{ return tutupMenuDariRemot(); }catch(e){ return 'exit'; } })()",
-                value -> {
+                value -> runOnUiThread(() -> {
                     if (value != null && value.contains("exit")) {
                         if (webView.canGoBack()) {
                             webView.goBack();
@@ -177,7 +241,7 @@ public class MainActivity extends AppCompatActivity {
                             finishAffinity();
                         }
                     }
-                }
+                })
         );
     }
 }
