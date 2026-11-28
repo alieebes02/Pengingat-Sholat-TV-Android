@@ -50,7 +50,7 @@ jobs:
       with:
         gradle-version: '8.9'
 
-    - name: Build & Sign Release APK
+    - name: Build & Sign Release APK (keystore tetap, bisa update tanpa uninstall)
       run: |
         if [ -f "./gradlew" ]; then
           chmod +x gradlew
@@ -64,11 +64,9 @@ jobs:
           UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
         fi
 
-        keytool -genkey -v -keystore release.keystore -alias pengingat_shalat -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=PengingatShalatTV, OU=Ummah, O=AlieEbes, L=Pekalongan, ST=JawaTengah, C=ID"
-
         BUILD_TOOLS=$(ls -d ${ANDROID_HOME}/build-tools/* | sort -V | tail -n 1)
         "${BUILD_TOOLS}/zipalign" -v -p 4 "$UNSIGNED_APK" aligned.apk
-        "${BUILD_TOOLS}/apksigner" sign --ks release.keystore --ks-pass pass:android123 --key-pass pass:android123 --out Pengingat-Shalat-TV-Release.apk aligned.apk
+        "${BUILD_TOOLS}/apksigner" sign --ks release.keystore --ks-pass pass:PengingatShalatTV2026 --key-pass pass:PengingatShalatTV2026 --out Pengingat-Shalat-TV-Release.apk aligned.apk
 
     - name: Upload Release APK
       uses: actions/upload-artifact@v4
