@@ -361,7 +361,7 @@ function eksekusiKeluarSekarang() {
 
 function prosesKeluarKlikDuaKali(sumber) {
   const now = Date.now();
-  if (now - lastExitTriggerAt < 250) {
+  if (now - lastExitTriggerAt < 120) {
     return waitingSecondExit ? 'wait' : 'exit';
   }
   lastExitTriggerAt = now;
@@ -378,7 +378,7 @@ function prosesKeluarKlikDuaKali(sumber) {
       Native.tampilkanToast(pesan);
     }
     clearTimeout(exitClickTimer);
-    exitClickTimer = setTimeout(resetKonfirmasiKeluar, 2500);
+    exitClickTimer = setTimeout(resetKonfirmasiKeluar, 4000);
     return 'wait';
   }
 
@@ -619,12 +619,22 @@ function rapikanTeksLokasi(teks) {
     .replace(/,\s*Jawa,/i, ', Jawa Tengah,');
 }
 
-function terimaLokasiNative(lat, lng) {
-  if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) return;
+function lokasiDitolakNative() {
+  if (!coords) {
+    document.getElementById('locInfo').textContent = '📍 Izin lokasi belum diberikan. Tekan Aktifkan Lokasi & izinkan akses.';
+  }
+}
+
+function terimaLokasiNative(lat, lng, namaNative) {
+  lat = Number(lat);
+  lng = Number(lng);
+  if (isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0)) return;
   coords = { lat: lat, lng: lng };
   savePref('lat', coords.lat);
   savePref('lng', coords.lng);
-  const cad = namaDariKoordinatLokal(coords.lat, coords.lng);
+  const namaBersih = namaNative ? rapikanTeksLokasi(namaNative) : '';
+  if (namaBersih) savePref('lokasiNama', namaBersih);
+  const cad = namaBersih || rapikanTeksLokasi(loadPref('lokasiNama', '')) || namaDariKoordinatLokal(coords.lat, coords.lng);
   document.getElementById('locInfo').textContent = '📍 ' + (cad || ('Lokasi aktif (' + coords.lat.toFixed(2) + ', ' + coords.lng.toFixed(2) + ')'));
   hitungDanTampilkan();
   ambilNamaLokasi(coords.lat, coords.lng);
