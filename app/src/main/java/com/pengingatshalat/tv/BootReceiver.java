@@ -14,7 +14,8 @@ public class BootReceiver extends BroadcastReceiver {
         if (intent == null || intent.getAction() == null) return;
 
         String action = intent.getAction();
-        if (Intent.ACTION_TIME_SET.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+        if ("android.intent.action.TIME_SET".equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
             AlarmScheduler.scheduleAll(context);
             return;
         }
