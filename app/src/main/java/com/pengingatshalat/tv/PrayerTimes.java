@@ -6,19 +6,31 @@ public class PrayerTimes {
 
     public static final String[] KEYS = {"subuh", "dzuhur", "ashar", "maghrib", "isya"};
 
-    private static double dtr(double d){ return d * Math.PI / 180.0; }
-    private static double rtd(double r){ return r * 180.0 / Math.PI; }
-    private static double fixAngle(double a){ a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; }
-    private static double fixHour(double h){ h = h - 24 * Math.floor(h / 24); return h < 0 ? h + 24 : h; }
+    public static String namaDariKey(String key) {
+        if (key == null) return "Shalat";
+        switch (key) {
+            case "subuh": return "Subuh";
+            case "dzuhur": return "Dzuhur";
+            case "ashar": return "Ashar";
+            case "maghrib": return "Maghrib";
+            case "isya": return "Isya";
+            default: return "Shalat";
+        }
+    }
 
-    private static double julian(int y, int m, int d){
+    private static double dtr(double d) { return d * Math.PI / 180.0; }
+    private static double rtd(double r) { return r * 180.0 / Math.PI; }
+    private static double fixAngle(double a) { a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; }
+    private static double fixHour(double h) { h = h - 24 * Math.floor(h / 24); return h < 0 ? h + 24 : h; }
+
+    private static double julian(int y, int m, int d) {
         if (m <= 2) { y -= 1; m += 12; }
         int A = (int) Math.floor(y / 100.0);
         int B = 2 - A + (int) Math.floor(A / 4.0);
         return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
     }
 
-    private static double[] sunPosition(double jd){
+    private static double[] sunPosition(double jd) {
         double D = jd - 2451545.0;
         double g = fixAngle(357.529 + 0.98560028 * D);
         double q = fixAngle(280.459 + 0.98564736 * D);
@@ -31,7 +43,7 @@ public class PrayerTimes {
         return new double[]{dec, eqt};
     }
 
-    private static Double sunAngleTime(double jd, double angle, double lat, double lng, double tz, boolean ccw){
+    private static Double sunAngleTime(double jd, double angle, double lat, double lng, double tz, boolean ccw) {
         double[] se = sunPosition(jd + 0.5);
         double dec = se[0], eqt = se[1];
         double noon = 12 - lng / 15.0 - eqt + tz;
@@ -43,7 +55,7 @@ public class PrayerTimes {
         return noon + (ccw ? -t : t);
     }
 
-    private static double asrTime(double jd, double lat, double lng, double tz){
+    private static double asrTime(double jd, double lat, double lng, double tz) {
         double[] se = sunPosition(jd + 0.5);
         double dec = se[0], eqt = se[1];
         double noon = 12 - lng / 15.0 - eqt + tz;
@@ -54,7 +66,7 @@ public class PrayerTimes {
         return noon + t;
     }
 
-    public static long[] hitung(int year, int month, int day, double lat, double lng, double tzHours, String metode){
+    public static long[] hitung(int year, int month, int day, double lat, double lng, double tzHours, String metode) {
         double fajrAngle = 20, ishaAngle = 18;
         if ("muhammadiyah".equals(metode)) { fajrAngle = 18; ishaAngle = 18; }
         else if ("mwl".equals(metode)) { fajrAngle = 18; ishaAngle = 17; }
@@ -68,7 +80,13 @@ public class PrayerTimes {
         Double maghrib = sunAngleTime(jd, 0.833, lat, lng, tzHours, false);
         Double isya = sunAngleTime(jd, ishaAngle, lat, lng, tzHours, false);
 
-        double[] jamJam = { fajr == null ? 5 : fajr, dzuhur, ashar, maghrib == null ? 18 : maghrib, isya == null ? 19 : isya };
+        double[] jamJam = {
+                fajr == null ? 5 : fajr,
+                dzuhur,
+                ashar,
+                maghrib == null ? 18 : maghrib,
+                isya == null ? 19 : isya
+        };
         long[] hasil = new long[5];
         for (int i = 0; i < 5; i++) {
             double h = fixHour(jamJam[i]);

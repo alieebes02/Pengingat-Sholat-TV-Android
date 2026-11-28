@@ -16,7 +16,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        String slot = intent.getStringExtra("slot");
+        String slot = intent != null ? intent.getStringExtra("slot") : null;
         if (slot == null) slot = "lainnya";
 
         if (Settings.canDrawOverlays(context)) {
@@ -32,17 +32,6 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
 
         AlarmScheduler.scheduleAll(context);
-    }
-
-    private String namaDariKey(String key) {
-        switch (key) {
-            case "subuh": return "Subuh";
-            case "dzuhur": return "Dzuhur";
-            case "ashar": return "Ashar";
-            case "maghrib": return "Maghrib";
-            case "isya": return "Isya";
-            default: return "Shalat";
-        }
     }
 
     private void tampilkanPopupPenuh(Context context, String slot) {
@@ -61,7 +50,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             channel.setDescription("Notifikasi waktu shalat");
             nm.createNotificationChannel(channel);
         }
-        String namaShalat = namaDariKey(slot);
+        String namaShalat = PrayerTimes.namaDariKey(slot);
         NotificationCompat.Builder b = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setContentTitle("Waktu " + namaShalat)
                 .setContentText("Saatnya menunaikan shalat " + namaShalat + ".")
