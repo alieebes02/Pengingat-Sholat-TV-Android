@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.provider.Settings;
 import androidx.core.app.NotificationCompat;
 
 public class AlarmReceiver extends BroadcastReceiver {
@@ -18,11 +19,22 @@ public class AlarmReceiver extends BroadcastReceiver {
         String slot = intent.getStringExtra("slot");
         if (slot == null) slot = "lainnya";
 
-        tampilkanPopupPenuh(context, slot);
+        if (Settings.canDrawOverlays(context)) {
+            Intent serviceIntent = new Intent(context, AlarmOverlayService.class);
+            serviceIntent.putExtra("slot", slot);
+            if (Build.VERSION.SDK_INT >= 26) {
+                context.startForegroundService(serviceIntent);
+            } else {
+                context.startService(serviceIntent);
+            }
+        } else {
+            tampilkanPopupPenuh(context, slot);
+        }
+
         AlarmScheduler.scheduleAll(context);
     }
 
-    private String namaDariKey(String key){
+    private String namaDariKey(String key) {
         switch (key) {
             case "subuh": return "Subuh";
             case "dzuhur": return "Dzuhur";
@@ -33,15 +45,10 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
     }
 
-    private void tampilkanPopupPenuh(Context context, String slot){
+    private void tampilkanPopupPenuh(Context context, String slot) {
         Intent popupIntent = new Intent(context, AlarmPopupActivity.class);
         popupIntent.putExtra("slot", slot);
         popupIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_HISTORY);
-        
-        try {
-            context.startActivity(popupIntent);
-        } catch (Exception ignored) { }
-
         PendingIntent fullScreenPending = PendingIntent.getActivity(
                 context, 2000 + (slot.hashCode() & 0xFF), popupIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
