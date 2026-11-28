@@ -158,6 +158,11 @@ public class JSBridge {
     }
 
     @JavascriptInterface
+    public void tampilkanPopupAdzan(String slot) {
+        tesPopupAdzan(slot);
+    }
+
+    @JavascriptInterface
     public void tesPopupAdzan(String slot) {
         try {
             Intent intent = new Intent(context, AlarmPopupActivity.class);
@@ -178,6 +183,11 @@ public class JSBridge {
     public void tampilkanToast(String pesan) {
         if (pesan == null || pesan.isEmpty()) return;
         mainHandler.post(() -> Toast.makeText(context, pesan, Toast.LENGTH_SHORT).show());
+    }
+
+    @JavascriptInterface
+    public void tutupAplikasi() {
+        keluarAplikasi();
     }
 
     @JavascriptInterface
