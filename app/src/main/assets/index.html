@@ -157,8 +157,8 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
   <div class="row" id="infoIslami" style="margin-top:0;"></div>
   <div class="status" id="statusMsg" style="font-size:0.9vw;opacity:0.85;">Free for the Ummah, not for sale • By. Alie_Ebes ©2026</div>
 
-  <button id="btnGear" class="gear-btn" aria-label="Pengaturan" title="Pengaturan">⚙️</button>
-  <button id="btnKeluar" class="exit-btn" aria-label="Keluar Aplikasi" title="Klik 2x untuk keluar">⏻ Keluar</button>
+  <button type="button" id="btnGear" class="gear-btn" aria-label="Pengaturan" title="Pengaturan">⚙️</button>
+  <button type="button" id="btnKeluar" class="exit-btn" aria-label="Keluar Aplikasi" title="Klik 2x untuk keluar">⏻ Keluar</button>
 
   <div class="hadits-ticker" aria-hidden="true">
     <div class="hadits-badge">✦ MUTIARA HADITS</div>
@@ -177,10 +177,10 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
     <div class="settings-panel">
       <div class="settings-header">
         <h2>☾ Pengaturan</h2>
-        <button id="btnTutupSettings">✕ Tutup</button>
+        <button type="button" id="btnTutupSettings">✕ Tutup</button>
       </div>
       <div class="controls">
-        <button id="btnLoc">📍 Aktifkan Lokasi</button>
+        <button type="button" id="btnLoc">📍 Aktifkan Lokasi</button>
         <select id="selMetode">
           <option value="kemenag">Metode: Kemenag RI</option>
           <option value="muhammadiyah">Metode: HISABMU/KHGT Muhammadiyah</option>
@@ -208,9 +208,9 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
             <option value="adzan_fajr">Nada: Adzan Subuh (Bawaan)</option>
             <option value="custom">Nada: Audio Saya</option>
           </select>
-          <button id="btnTest-subuh">🔔 Tes</button>
-          <button id="btnUpload-subuh">📁 Unggah</button>
-          <button id="btnHapus-subuh" style="display:none;">🗑️ Hapus</button>
+          <button type="button" id="btnTest-subuh">🔔 Tes</button>
+          <button type="button" id="btnUpload-subuh">📁 Unggah</button>
+          <button type="button" id="btnHapus-subuh" style="display:none;">🗑️ Hapus</button>
           <input type="file" id="fileAdzan-subuh" accept="audio/*" style="display:none;">
         </div>
         <div class="status" id="fileNameLabel-subuh"></div>
@@ -223,9 +223,9 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
             <option value="adzan_biasa">Nada: Adzan (Bawaan)</option>
             <option value="custom">Nada: Audio Saya</option>
           </select>
-          <button id="btnTest-lainnya">🔔 Tes</button>
-          <button id="btnUpload-lainnya">📁 Unggah</button>
-          <button id="btnHapus-lainnya" style="display:none;">🗑️ Hapus</button>
+          <button type="button" id="btnTest-lainnya">🔔 Tes</button>
+          <button type="button" id="btnUpload-lainnya">📁 Unggah</button>
+          <button type="button" id="btnHapus-lainnya" style="display:none;">🗑️ Hapus</button>
           <input type="file" id="fileAdzan-lainnya" accept="audio/*" style="display:none;">
         </div>
         <div class="status" id="fileNameLabel-lainnya"></div>
@@ -233,8 +233,8 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
       <div class="controls" style="flex-direction:column;gap:0.8vh;border-top:1px solid rgba(217,164,65,0.2);padding-top:1.4vh;">
         <div class="status" style="color:var(--accent);font-weight:800;">Uji Tampilan &amp; Suara Layar Penuh TV</div>
         <div class="controls">
-          <button id="btnPopupSubuh">🕌 Tes Pop-up Subuh</button>
-          <button id="btnPopupDzuhur">🕌 Tes Pop-up Dzuhur</button>
+          <button type="button" id="btnPopupSubuh">🕌 Tes Pop-up Subuh</button>
+          <button type="button" id="btnPopupDzuhur">🕌 Tes Pop-up Dzuhur</button>
         </div>
       </div>
     </div>
@@ -244,7 +244,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
     <div class="settings-panel" style="max-width:600px;">
       <div class="settings-header">
         <h2 id="detailTitle">Shalat</h2>
-        <button id="btnTutupDetail">✕ Tutup</button>
+        <button type="button" id="btnTutupDetail">✕ Tutup</button>
       </div>
       <div style="text-align:center;font-weight:800;font-size:3vw;color:var(--accent);" id="detailJam">--:--</div>
       <div class="status" id="detailMetode" style="font-weight:700;"></div>
@@ -351,9 +351,17 @@ function resetKonfirmasiKeluar() {
 function eksekusiKeluarSekarang() {
   resetKonfirmasiKeluar();
   hentikanSemuaAudio();
-  if (typeof Native !== 'undefined' && typeof Native.keluarAplikasi === 'function') {
-    Native.keluarAplikasi();
-    return 'exiting';
+  if (typeof Native !== 'undefined') {
+    try {
+      if (typeof Native.keluarAplikasi === 'function') {
+        Native.keluarAplikasi();
+        return 'exiting';
+      }
+      if (typeof Native.tutupAplikasi === 'function') {
+        Native.tutupAplikasi();
+        return 'exiting';
+      }
+    } catch (e) { }
   }
   try { window.close(); } catch (e) { }
   return 'exit';
@@ -425,12 +433,25 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-document.getElementById('btnPopupSubuh').addEventListener('click', () => {
-  if (typeof Native !== 'undefined' && typeof Native.tesPopupAdzan === 'function') Native.tesPopupAdzan('subuh');
-});
-document.getElementById('btnPopupDzuhur').addEventListener('click', () => {
-  if (typeof Native !== 'undefined' && typeof Native.tesPopupAdzan === 'function') Native.tesPopupAdzan('dzuhur');
-});
+function panggilTesPopup(slot) {
+  hentikanSemuaAudio();
+  if (typeof Native !== 'undefined') {
+    try {
+      if (typeof Native.tesPopupAdzan === 'function') {
+        Native.tesPopupAdzan(slot);
+        return;
+      }
+      if (typeof Native.tampilkanPopupAdzan === 'function') {
+        Native.tampilkanPopupAdzan(slot);
+        return;
+      }
+    } catch (e) { }
+  }
+  setStatus('🕌 Uji Pop-up ' + (slot === 'subuh' ? 'Subuh' : 'Dzuhur'));
+  mainkan(slot === 'subuh' ? 'subuh' : 'lainnya');
+}
+document.getElementById('btnPopupSubuh').addEventListener('click', () => panggilTesPopup('subuh'));
+document.getElementById('btnPopupDzuhur').addEventListener('click', () => panggilTesPopup('dzuhur'));
 
 function tampilkanDetailShalat(key) {
   const item = jadwalCache.find(p => p.key === key);
@@ -907,6 +928,44 @@ function mainkan(slot) {
     setTimeout(resetTombolTes, 1800);
   }
 }
+
+// --- NAVIGASI D-PAD REMOT DI DALAM MODAL & TOMBOL ---
+function getFocusableInModal(overlay) {
+  if (!overlay || !overlay.classList.contains('open')) return [];
+  return Array.from(overlay.querySelectorAll('button, select, [tabindex="0"]'))
+    .filter(el => el.offsetParent !== null && !el.disabled);
+}
+
+document.addEventListener('keydown', (e) => {
+  const activeOverlay = detailOverlay.classList.contains('open')
+    ? detailOverlay
+    : (settingsOverlay.classList.contains('open') ? settingsOverlay : null);
+  if (!activeOverlay) return;
+
+  const items = getFocusableInModal(activeOverlay);
+  if (!items.length) return;
+  const idx = items.indexOf(document.activeElement);
+
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.keyCode === 22 || e.keyCode === 20) {
+    e.preventDefault();
+    e.stopPropagation();
+    const nextIdx = idx < 0 ? 0 : (idx + 1) % items.length;
+    items[nextIdx].focus();
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.keyCode === 21 || e.keyCode === 19) {
+    e.preventDefault();
+    e.stopPropagation();
+    const prevIdx = idx <= 0 ? items.length - 1 : idx - 1;
+    items[prevIdx].focus();
+  } else if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 23 || e.keyCode === 66) {
+    const el = document.activeElement;
+    if (el && el.tagName === 'BUTTON') {
+      e.preventDefault();
+      e.stopPropagation();
+      el.click();
+    }
+  }
+}, true);
+
 </script>
 </body>
 </html>
