@@ -1,18 +1,20 @@
 package com.pengingatshalat.tv;
 
 import android.Manifest;
-import android.app.AlarmManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
+import android.os.Looper;
+import android.view.KeyEvent;
 import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -34,13 +36,20 @@ public class MainActivity extends AppCompatActivity {
     private ValueCallback<Uri[]> filePathCallback;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
+    private LocationManager locationManager;
+    private LocationListener singleLocationListener;
+    private boolean sudahMintaIzinSekali = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         webView = new WebView(this);
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
         setContentView(webView);
+
+        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -55,13 +64,23 @@ public class MainActivity extends AppCompatActivity {
         jsBridge = new JSBridge(this);
         webView.addJavascriptInterface(jsBridge, "Native");
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                kirimLokasiTersimpanKeWeb();
+                if (adaIzinLokasi()) {
+                    ambilLokasiNative();
+                }
+            }
+        });
+
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                boolean izinSudahAda = adaIzinLokasi();
-                if (izinSudahAda) {
+                if (adaIzinLokasi()) {
                     callback.invoke(origin, true, false);
+                    ambilLokasiNative();
                 } else {
                     pendingGeoOrigin = origin;
                     pendingGeoCallback = callback;
@@ -73,20 +92,38 @@ public class MainActivity extends AppCompatActivity {
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
-                Intent intent = params.createIntent();
+                Intent intent;
+                try {
+                    intent = params.createIntent();
+                } catch (Exception e) {
+                    intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("audio/*");
+                }
                 try {
                     startActivityForResult(intent, REQ_FILE_CHOOSER);
                 } catch (ActivityNotFoundException e) {
-                    filePathCallback = null;
-                    return false;
+                    try {
+                        Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
+                        fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                        fallback.setType("*/*");
+                        startActivityForResult(fallback, REQ_FILE_CHOOSER);
+                    } catch (Exception ignored) {
+                        filePathCallback = null;
+                        return false;
+                    }
                 }
                 return true;
             }
         });
 
-        mintaIzinRuntimeAwal();
         webView.loadUrl("file:///android_asset/index.html");
         AlarmScheduler.scheduleAll(this);
+
+        if (!sudahMintaIzinSekali && !adaIzinLokasi()) {
+            sudahMintaIzinSekali = true;
+            mintaIzinRuntimeAwal();
+        }
     }
 
     public boolean adaIzinLokasi() {
@@ -111,37 +148,92 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    public void kirimLokasiTersimpanKeWeb() {
+        try {
+            SharedPreferences sp = getSharedPreferences("pengingat_shalat", Context.MODE_PRIVATE);
+            if (!sp.contains("lat") || !sp.contains("lng")) return;
+            double lat = Double.longBitsToDouble(sp.getLong("lat", 0L));
+            double lng = Double.longBitsToDouble(sp.getLong("lng", 0L));
+            String nama = sp.getString("nama_lokasi", "");
+            if (lat == 0.0 && lng == 0.0) return;
+            String safeNama = nama == null ? "" : nama.replace("\\", "\\\\").replace("'", "\\'");
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                            "if(typeof terimaLokasiNative==='function')terimaLokasiNative(" + lat + "," + lng + ",'" + safeNama + "');",
+                            null
+                    );
+                }
+            });
+        } catch (Exception ignored) { }
+    }
+
     public void ambilLokasiNative() {
         if (!adaIzinLokasi()) {
             mintaIzinLokasi();
             return;
         }
+        if (locationManager == null) {
+            locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        }
+        if (locationManager == null) return;
+
         try {
-            LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-            if (lm == null) return;
             Location best = null;
-            for (String provider : lm.getProviders(true)) {
-                Location l = lm.getLastKnownLocation(provider);
+            List<String> providers = locationManager.getProviders(true);
+            for (String provider : providers) {
+                Location l = locationManager.getLastKnownLocation(provider);
                 if (l != null && (best == null || l.getAccuracy() < best.getAccuracy())) {
                     best = l;
                 }
             }
             if (best != null) {
-                final double lat = best.getLatitude();
-                final double lng = best.getLongitude();
-                runOnUiThread(() -> {
-                    if (jsBridge != null) {
-                        jsBridge.simpanLokasi(lat, lng);
+                kirimKoordinatKeWeb(best.getLatitude(), best.getLongitude());
+            }
+
+            if (singleLocationListener == null) {
+                singleLocationListener = new LocationListener() {
+                    @Override
+                    public void onLocationChanged(Location location) {
+                        if (location != null) {
+                            kirimKoordinatKeWeb(location.getLatitude(), location.getLongitude());
+                        }
+                        try {
+                            locationManager.removeUpdates(this);
+                        } catch (Exception ignored) { }
                     }
-                    if (webView != null) {
-                        webView.evaluateJavascript(
-                                "if(typeof terimaLokasiNative==='function')terimaLokasiNative(" + lat + "," + lng + ");",
-                                null
-                        );
-                    }
-                });
+
+                    @Override
+                    public void onStatusChanged(String provider, int status, Bundle extras) { }
+
+                    @Override
+                    public void onProviderEnabled(String provider) { }
+
+                    @Override
+                    public void onProviderDisabled(String provider) { }
+                };
+            }
+
+            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0L, 0f, singleLocationListener, Looper.getMainLooper());
+            } else if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, singleLocationListener, Looper.getMainLooper());
             }
         } catch (SecurityException ignored) { }
+    }
+
+    private void kirimKoordinatKeWeb(final double lat, final double lng) {
+        runOnUiThread(() -> {
+            if (jsBridge != null) {
+                jsBridge.simpanLokasi(lat, lng);
+            }
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "if(typeof terimaLokasiNative==='function')terimaLokasiNative(" + lat + "," + lng + ",'');",
+                        null
+                );
+            }
+        });
     }
 
     private void mintaIzinRuntimeAwal() {
@@ -165,14 +257,6 @@ public class MainActivity extends AppCompatActivity {
         if (!needed.isEmpty()) {
             ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), REQ_PERMISSIONS);
         }
-        if (Build.VERSION.SDK_INT >= 31) {
-            AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
-            if (am != null && !am.canScheduleExactAlarms()) {
-                try {
-                    startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
-                } catch (Exception ignored) { }
-            }
-        }
     }
 
     @Override
@@ -187,6 +271,15 @@ public class MainActivity extends AppCompatActivity {
             }
             if (granted) {
                 ambilLokasiNative();
+            } else {
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                                "if(typeof lokasiDitolakNative==='function')lokasiDitolakNative();",
+                                null
+                        );
+                    }
+                });
             }
         }
     }
@@ -215,7 +308,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                onBackPressed();
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
     protected void onDestroy() {
+        if (locationManager != null && singleLocationListener != null) {
+            try { locationManager.removeUpdates(singleLocationListener); } catch (Exception ignored) { }
+        }
         if (jsBridge != null) {
             jsBridge.hentikanTes();
         }
