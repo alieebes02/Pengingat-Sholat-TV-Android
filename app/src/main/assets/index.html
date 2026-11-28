@@ -338,6 +338,7 @@ btnTutupDetail.addEventListener('click', () => detailOverlay.classList.remove('o
 // --- LOGIKA TOMBOL KELUAR KLIK 2X & BACK REMOT ---
 let exitClickTimer = null;
 let waitingSecondExit = false;
+let lastExitTriggerAt = 0;
 
 function resetKonfirmasiKeluar() {
   waitingSecondExit = false;
@@ -347,7 +348,24 @@ function resetKonfirmasiKeluar() {
   setStatus(DEFAULT_FOOTER);
 }
 
+function eksekusiKeluarSekarang() {
+  resetKonfirmasiKeluar();
+  hentikanSemuaAudio();
+  if (typeof Native !== 'undefined' && typeof Native.keluarAplikasi === 'function') {
+    Native.keluarAplikasi();
+    return 'exiting';
+  }
+  try { window.close(); } catch (e) { }
+  return 'exit';
+}
+
 function prosesKeluarKlikDuaKali(sumber) {
+  const now = Date.now();
+  if (now - lastExitTriggerAt < 250) {
+    return waitingSecondExit ? 'wait' : 'exit';
+  }
+  lastExitTriggerAt = now;
+
   if (!waitingSecondExit) {
     waitingSecondExit = true;
     btnKeluar.classList.add('confirm-exit');
@@ -364,16 +382,12 @@ function prosesKeluarKlikDuaKali(sumber) {
     return 'wait';
   }
 
-  resetKonfirmasiKeluar();
-  hentikanSemuaAudio();
-  if (typeof Native !== 'undefined' && typeof Native.keluarAplikasi === 'function') {
-    Native.keluarAplikasi();
-    return 'exiting';
-  }
-  return 'exit';
+  return eksekusiKeluarSekarang();
 }
 
-btnKeluar.addEventListener('click', () => {
+btnKeluar.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
   prosesKeluarKlikDuaKali('button');
 });
 
@@ -392,15 +406,22 @@ function tutupMenuDariRemot() {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (settingsOverlay.classList.contains('open') && (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack')) {
-    e.preventDefault();
-    hentikanSemuaAudio();
-    settingsOverlay.classList.remove('open');
-    btnGear.focus();
-  }
-  if (detailOverlay.classList.contains('open') && (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack')) {
-    e.preventDefault();
-    detailOverlay.classList.remove('open');
+  const isBackKey = e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack' || e.keyCode === 4 || e.keyCode === 27;
+  if (isBackKey) {
+    if (detailOverlay.classList.contains('open')) {
+      e.preventDefault();
+      e.stopPropagation();
+      detailOverlay.classList.remove('open');
+      return;
+    }
+    if (settingsOverlay.classList.contains('open')) {
+      e.preventDefault();
+      e.stopPropagation();
+      hentikanSemuaAudio();
+      settingsOverlay.classList.remove('open');
+      btnGear.focus();
+      return;
+    }
   }
 });
 
@@ -598,23 +619,40 @@ function rapikanTeksLokasi(teks) {
     .replace(/,\s*Jawa,/i, ', Jawa Tengah,');
 }
 
+function terimaLokasiNative(lat, lng) {
+  if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) return;
+  coords = { lat: lat, lng: lng };
+  savePref('lat', coords.lat);
+  savePref('lng', coords.lng);
+  const cad = namaDariKoordinatLokal(coords.lat, coords.lng);
+  document.getElementById('locInfo').textContent = '📍 ' + (cad || ('Lokasi aktif (' + coords.lat.toFixed(2) + ', ' + coords.lng.toFixed(2) + ')'));
+  hitungDanTampilkan();
+  ambilNamaLokasi(coords.lat, coords.lng);
+}
+
 document.getElementById('btnLoc').addEventListener('click', aktifkanLokasi);
 function aktifkanLokasi() {
   const info = document.getElementById('locInfo');
-  if (!('geolocation' in navigator)) { info.textContent = '📍 Perangkat tidak mendukung lokasi otomatis.'; return; }
   info.textContent = '📍 Meminta izin lokasi…';
+  if (typeof Native !== 'undefined' && typeof Native.mintaLokasiNative === 'function') {
+    try { Native.mintaLokasiNative(); } catch (e) { }
+  }
+  if (!('geolocation' in navigator)) {
+    if (!coords) info.textContent = '📍 Perangkat tidak mendukung lokasi otomatis.';
+    return;
+  }
   navigator.geolocation.getCurrentPosition(pos => {
-    coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    savePref('lat', coords.lat);
-    savePref('lng', coords.lng);
-    info.textContent = '📍 Lokasi aktif (' + coords.lat.toFixed(2) + ', ' + coords.lng.toFixed(2) + ')';
-    hitungDanTampilkan();
+    terimaLokasiNative(pos.coords.latitude, pos.coords.longitude);
     if (typeof Native !== 'undefined' && typeof Native.simpanLokasi === 'function') {
       try { Native.simpanLokasi(coords.lat, coords.lng); syncNative(); } catch (e) { }
     }
-    ambilNamaLokasi(coords.lat, coords.lng);
   }, () => {
-    info.textContent = '📍 Izin lokasi ditolak/gagal. Izinkan akses lokasi di pengaturan TV.';
+    if (typeof Native !== 'undefined' && typeof Native.mintaLokasiNative === 'function') {
+      try { Native.mintaLokasiNative(); } catch (e) { }
+    }
+    if (!coords) {
+      info.textContent = '📍 Izin lokasi ditolak/gagal. Izinkan akses lokasi di pengaturan TV.';
+    }
   }, { enableHighAccuracy: false, timeout: 10000 });
 }
 
