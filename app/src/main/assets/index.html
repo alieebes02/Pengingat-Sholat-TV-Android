@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pengingat Shalat — TV</title>
 <style>
-:root{--bg:#0B1B2B;--bg2:#102738;--card:#142F43;--card-active:#1C3B52;--accent:#D9A441;--accent-soft:#8A6A2C;--pattern-line:rgba(217,164,65,0.08);--text:#F2EDE4;--muted:#8FA8B8;--danger:#D9534F;--danger-soft:rgba(217,83,79,0.25);color-scheme:dark;}
+:root{--bg:#0B1B2B;--bg2:#102738;--card:#142F43;--card-active:#1C3B52;--accent:#D9A441;--accent-soft:#8A6A2C;--pattern-line:rgba(217,164,65,0.08);--text:#F2EDE4;--muted:#8FA8B8;color-scheme:dark;}
 :root[data-theme="senja"]{--bg:#231225;--bg2:#301A32;--card:#3A1F3E;--card-active:#4C2A4F;--accent:#D9A441;--accent-soft:#8A6A2C;--pattern-line:rgba(217,164,65,0.08);--text:#F7EEE8;--muted:#C19BAE;}
 :root[data-theme="fajar"]{--bg:#0E2230;--bg2:#15344A;--card:#1C4260;--card-active:#245175;--accent:#D9A441;--accent-soft:#8A6A2C;--pattern-line:rgba(217,164,65,0.08);--text:#EAF6F2;--muted:#9FC2CE;}
 *{box-sizing:border-box;}
@@ -65,32 +65,8 @@ body{
 button,select{font-family:inherit;font-size:1.15vw;color:var(--text);background:var(--card);border:2px solid transparent;border-radius:12px;padding:1.3vh 1.4vw;cursor:pointer;appearance:none;}
 button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
 .status{font-size:1vw;color:var(--muted);text-align:center;}
-
-.gear-btn,.exit-btn{
-  position:fixed;bottom:8.5vh;z-index:20;
-  height:4.4vw;min-height:50px;
-  border-radius:999px;background:rgba(20,47,67,0.92);
-  border:2px solid rgba(217,164,65,0.45);
-  display:flex;align-items:center;justify-content:center;
-  cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;
-}
-.gear-btn{left:4.2vw;width:4.4vw;min-width:50px;font-size:1.9vw;padding:0;}
-.gear-btn:focus{background:var(--card-active);border:3px solid var(--accent);box-shadow:0 0 18px rgba(217,164,65,0.9);transform:scale(1.1);}
-
-.exit-btn{
-  right:4.2vw;padding:0 1.3vw;gap:0.5vw;
-  font-size:1.15vw;font-weight:700;color:var(--text);
-  border-color:rgba(217,83,79,0.55);
-}
-.exit-btn:focus{
-  background:var(--card-active);border:3px solid var(--accent);
-  box-shadow:0 0 18px rgba(217,164,65,0.9);transform:scale(1.06);
-}
-.exit-btn.confirm-exit{
-  background:var(--danger);border-color:#FFFFFF;color:#FFFFFF;
-  box-shadow:0 0 20px var(--danger-soft);
-}
-
+.gear-btn{position:fixed;left:4.2vw;bottom:8.5vh;z-index:20;width:4.4vw;height:4.4vw;min-width:50px;min-height:50px;border-radius:50%;background:rgba(20,47,67,0.92);border:2px solid rgba(217,164,65,0.45);display:flex;align-items:center;justify-content:center;font-size:1.9vw;cursor:pointer;padding:0;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;}
+.gear-btn:focus{background:var(--card-active);border:3px solid var(--accent);box-shadow:0 0 18px rgba(217,164,65,0.9);transform:scale(1.12);}
 .hadits-ticker{position:fixed;left:0;right:0;bottom:0;height:4.8vh;min-height:32px;background:rgba(11,27,43,0.96);border-top:1.5px solid rgba(217,164,65,0.45);display:flex;align-items:center;z-index:5;overflow:hidden;pointer-events:none;}
 .hadits-badge{background:var(--accent);color:var(--bg);font-weight:800;font-size:0.95vw;padding:0 1.2vw;height:100%;display:flex;align-items:center;white-space:nowrap;letter-spacing:0.05em;z-index:2;}
 .hadits-track{flex:1;overflow:hidden;white-space:nowrap;}
@@ -105,10 +81,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
   .topbar .date{font-size:3.2vw;}.topbar .date-hijri{font-size:2.6vw;}.topbar .clock{font-size:5vw;}.topbar .clock .sec{font-size:3.5vw;}.adzan-badge{font-size:2.3vw;}
   .hero .name{font-size:8vw;}.hero .countdown{font-size:11vw;}.hero .label{font-size:3vw;}.loc-pill,.method-pill{font-size:2.8vw;}
   .row{flex-wrap:wrap;}.pcard{min-width:26vw;}.pcard .pname{font-size:3vw;}.pcard .ptime{font-size:4.5vw;}
-  button,select{font-size:3vw;}.status{font-size:2.8vw;}
-  .gear-btn{left:5vw;bottom:9vh;width:13vw;height:13vw;font-size:5.5vw;}
-  .exit-btn{right:5vw;bottom:9vh;height:13vw;font-size:3vw;padding:0 4vw;}
-  .settings-header h2{font-size:5vw;}
+  button,select{font-size:3vw;}.status{font-size:2.8vw;}.gear-btn{left:5vw;bottom:9vh;width:13vw;height:13vw;font-size:5.5vw;}.settings-header h2{font-size:5vw;}
   .hadits-badge{font-size:2.4vw;}.hadits-marquee{font-size:2.6vw;}
 }
 </style>
@@ -157,8 +130,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
   <div class="row" id="infoIslami" style="margin-top:0;"></div>
   <div class="status" id="statusMsg" style="font-size:0.9vw;opacity:0.85;">Free for the Ummah, not for sale • By. Alie_Ebes ©2026</div>
 
-  <button type="button" id="btnGear" class="gear-btn" aria-label="Pengaturan" title="Pengaturan">⚙️</button>
-  <button type="button" id="btnKeluar" class="exit-btn" aria-label="Keluar Aplikasi" title="Klik 2x untuk keluar">⏻ Keluar</button>
+  <button id="btnGear" class="gear-btn" aria-label="Pengaturan" title="Pengaturan">⚙️</button>
 
   <div class="hadits-ticker" aria-hidden="true">
     <div class="hadits-badge">✦ MUTIARA HADITS</div>
@@ -177,10 +149,10 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
     <div class="settings-panel">
       <div class="settings-header">
         <h2>☾ Pengaturan</h2>
-        <button type="button" id="btnTutupSettings">✕ Tutup</button>
+        <button id="btnTutupSettings">✕ Tutup</button>
       </div>
       <div class="controls">
-        <button type="button" id="btnLoc">📍 Aktifkan Lokasi</button>
+        <button id="btnLoc">📍 Aktifkan Lokasi</button>
         <select id="selMetode">
           <option value="kemenag">Metode: Kemenag RI</option>
           <option value="muhammadiyah">Metode: HISABMU/KHGT Muhammadiyah</option>
@@ -208,9 +180,9 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
             <option value="adzan_fajr">Nada: Adzan Subuh (Bawaan)</option>
             <option value="custom">Nada: Audio Saya</option>
           </select>
-          <button type="button" id="btnTest-subuh">🔔 Tes</button>
-          <button type="button" id="btnUpload-subuh">📁 Unggah</button>
-          <button type="button" id="btnHapus-subuh" style="display:none;">🗑️ Hapus</button>
+          <button id="btnTest-subuh">🔔 Tes</button>
+          <button id="btnUpload-subuh">📁 Unggah</button>
+          <button id="btnHapus-subuh" style="display:none;">🗑️ Hapus</button>
           <input type="file" id="fileAdzan-subuh" accept="audio/*" style="display:none;">
         </div>
         <div class="status" id="fileNameLabel-subuh"></div>
@@ -223,9 +195,9 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
             <option value="adzan_biasa">Nada: Adzan (Bawaan)</option>
             <option value="custom">Nada: Audio Saya</option>
           </select>
-          <button type="button" id="btnTest-lainnya">🔔 Tes</button>
-          <button type="button" id="btnUpload-lainnya">📁 Unggah</button>
-          <button type="button" id="btnHapus-lainnya" style="display:none;">🗑️ Hapus</button>
+          <button id="btnTest-lainnya">🔔 Tes</button>
+          <button id="btnUpload-lainnya">📁 Unggah</button>
+          <button id="btnHapus-lainnya" style="display:none;">🗑️ Hapus</button>
           <input type="file" id="fileAdzan-lainnya" accept="audio/*" style="display:none;">
         </div>
         <div class="status" id="fileNameLabel-lainnya"></div>
@@ -233,8 +205,8 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
       <div class="controls" style="flex-direction:column;gap:0.8vh;border-top:1px solid rgba(217,164,65,0.2);padding-top:1.4vh;">
         <div class="status" style="color:var(--accent);font-weight:800;">Uji Tampilan &amp; Suara Layar Penuh TV</div>
         <div class="controls">
-          <button type="button" id="btnPopupSubuh">🕌 Tes Pop-up Subuh</button>
-          <button type="button" id="btnPopupDzuhur">🕌 Tes Pop-up Dzuhur</button>
+          <button id="btnPopupSubuh">🕌 Tes Pop-up Subuh</button>
+          <button id="btnPopupDzuhur">🕌 Tes Pop-up Dzuhur</button>
         </div>
       </div>
     </div>
@@ -244,728 +216,285 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
     <div class="settings-panel" style="max-width:600px;">
       <div class="settings-header">
         <h2 id="detailTitle">Shalat</h2>
-        <button type="button" id="btnTutupDetail">✕ Tutup</button>
+        <button id="btnTutupDetail">✕ Tutup</button>
       </div>
       <div style="text-align:center;font-weight:800;font-size:3vw;color:var(--accent);" id="detailJam">--:--</div>
       <div class="status" id="detailMetode" style="font-weight:700;"></div>
       <div class="status" id="detailDasar" style="text-align:left;line-height:1.6;"></div>
     </div>
   </div>
-
 <script>
-const DEFAULT_FOOTER = 'Free for the Ummah, not for sale • By. Alie_Ebes ©2026';
-
-function loadPref(k, d) {
-  try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; }
-}
-function savePref(k, v) {
-  try { localStorage.setItem(k, v); } catch (e) { }
-}
-function setStatus(msg) {
-  const el = document.getElementById('statusMsg');
-  if (el) el.textContent = msg;
-}
-
-const root = document.documentElement;
-const selTema = document.getElementById('selTema');
-const selMetode = document.getElementById('selMetode');
-selTema.value = loadPref('tema', 'malam');
-selMetode.value = loadPref('metode', 'kemenag');
-root.setAttribute('data-theme', selTema.value);
-
-const KETERANGAN_METODE = {
-  kemenag: 'Kementerian Agama RI',
-  muhammadiyah: 'HISABMU / KHGT Muhammadiyah',
-  mwl: 'Muslim World League (MWL)',
-  isna: 'Islamic Society of North America (ISNA)'
-};
-
-function perbaruiBadgeMetode() {
-  const el = document.getElementById('labelMetode');
-  if (el) el.textContent = '🧭 Metode: ' + (KETERANGAN_METODE[selMetode.value] || selMetode.value);
-}
+function loadPref(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+function savePref(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+const root=document.documentElement;
+const selTema=document.getElementById('selTema');
+const selMetode=document.getElementById('selMetode');
+selTema.value=loadPref('tema','malam');
+selMetode.value=loadPref('metode','kemenag');
+root.setAttribute('data-theme',selTema.value);
+const KETERANGAN_METODE={kemenag:'Kementerian Agama RI',muhammadiyah:'HISABMU / KHGT Muhammadiyah',mwl:'Muslim World League (MWL)',isna:'Islamic Society of North America (ISNA)'};
+function perbaruiBadgeMetode(){const el=document.getElementById('labelMetode');if(el)el.textContent='🧭 Metode: '+(KETERANGAN_METODE[selMetode.value]||selMetode.value);}
 perbaruiBadgeMetode();
-
-selTema.addEventListener('change', () => {
-  root.setAttribute('data-theme', selTema.value);
-  savePref('tema', selTema.value);
+selTema.addEventListener('change',()=>{root.setAttribute('data-theme',selTema.value);savePref('tema',selTema.value);});
+selMetode.addEventListener('change',()=>{savePref('metode',selMetode.value);perbaruiBadgeMetode();hitungDanTampilkan();syncNative();});
+function syncNative(){
+  if(typeof Native==='undefined')return;
+  try{
+    const ns=document.getElementById('selNada-subuh')?document.getElementById('selNada-subuh').value:'bawaan';
+    const nl=document.getElementById('selNada-lainnya')?document.getElementById('selNada-lainnya').value:'bawaan';
+    const vol=document.getElementById('volSlider')?parseInt(document.getElementById('volSlider').value,10)||80:80;
+    Native.simpanPengaturan(selMetode.value,ns,nl,vol);
+    Native.jadwalkanUlang();
+  }catch(e){}
+}
+const settingsOverlay=document.getElementById('settingsOverlay');
+const detailOverlay=document.getElementById('detailOverlay');
+const btnGear=document.getElementById('btnGear');
+const btnTutupSettings=document.getElementById('btnTutupSettings');
+const btnTutupDetail=document.getElementById('btnTutupDetail');
+btnGear.addEventListener('click',()=>{settingsOverlay.classList.add('open');btnTutupSettings.focus();});
+btnTutupSettings.addEventListener('click',()=>{hentikanSemuaAudio();settingsOverlay.classList.remove('open');btnGear.focus();});
+btnTutupDetail.addEventListener('click',()=>detailOverlay.classList.remove('open'));
+function tutupMenuDariRemot(){
+  if(detailOverlay.classList.contains('open')){detailOverlay.classList.remove('open');return "closed";}
+  if(settingsOverlay.classList.contains('open')){hentikanSemuaAudio();settingsOverlay.classList.remove('open');btnGear.focus();return "closed";}
+  return "exit";
+}
+document.addEventListener('keydown',(e)=>{
+  if(settingsOverlay.classList.contains('open')&&(e.key==='Escape'||e.key==='Backspace'||e.key==='GoBack')){e.preventDefault();hentikanSemuaAudio();settingsOverlay.classList.remove('open');btnGear.focus();}
+  if(detailOverlay.classList.contains('open')&&(e.key==='Escape'||e.key==='Backspace'||e.key==='GoBack')){e.preventDefault();detailOverlay.classList.remove('open');}
 });
-selMetode.addEventListener('change', () => {
-  savePref('metode', selMetode.value);
-  perbaruiBadgeMetode();
-  hitungDanTampilkan();
-  syncNative();
-});
-
-function syncNative() {
-  if (typeof Native === 'undefined') return;
-  try {
-    const ns = document.getElementById('selNada-subuh') ? document.getElementById('selNada-subuh').value : 'bawaan';
-    const nl = document.getElementById('selNada-lainnya') ? document.getElementById('selNada-lainnya').value : 'bawaan';
-    const vol = document.getElementById('volSlider') ? parseInt(document.getElementById('volSlider').value, 10) || 80 : 80;
-    if (typeof Native.simpanPengaturan === 'function') {
-      Native.simpanPengaturan(selMetode.value, ns, nl, vol);
-    } else {
-      if (typeof Native.simpanMetode === 'function') Native.simpanMetode(selMetode.value);
-      if (typeof Native.simpanNada === 'function') {
-        Native.simpanNada('subuh', ns);
-        Native.simpanNada('lainnya', nl);
-      }
-      if (typeof Native.simpanVolume === 'function') Native.simpanVolume(vol);
-      if (typeof Native.jadwalkanUlang === 'function') Native.jadwalkanUlang();
-    }
-  } catch (e) { }
+document.getElementById('btnPopupSubuh').addEventListener('click',()=>{if(typeof Native!=='undefined'&&typeof Native.tesPopupAdzan==='function')Native.tesPopupAdzan('subuh');});
+document.getElementById('btnPopupDzuhur').addEventListener('click',()=>{if(typeof Native!=='undefined'&&typeof Native.tesPopupAdzan==='function')Native.tesPopupAdzan('dzuhur');});
+function tampilkanDetailShalat(key){
+  const item=jadwalCache.find(p=>p.key===key);if(!item)return;
+  const metode=selMetode.value,namaMetode=KETERANGAN_METODE[metode]||metode,m=METHODS[metode]||METHODS.kemenag;
+  let dasar='';
+  if(key==='subuh')dasar='Dimulai saat posisi matahari berada pada sudut -'+m.fajr+'° di bawah ufuk timur (terbitnya fajar shadiq), menurut kriteria '+namaMetode+'.';
+  else if(key==='dzuhur')dasar='Dimulai saat matahari tepat melewati titik kulminasi/meridian (tergelincir ke barat), ditambah 2 menit waktu ihtiyat (kehati-hatian). Waktu ini sama untuk semua metode.';
+  else if(key==='ashar')dasar='Dimulai saat panjang bayangan suatu benda sama dengan panjang bendanya ditambah panjang bayangan saat tengah hari (kriteria mazhab Syafi\'i). Tidak dipengaruhi oleh pilihan metode di atas.';
+  else if(key==='maghrib')dasar='Dimulai saat matahari terbenam penuh di ufuk barat, pada sudut -0.833° (memperhitungkan refraksi atmosfer dan jari-jari piringan matahari). Waktu ini sama untuk semua metode.';
+  else if(key==='isya')dasar='Dimulai saat posisi matahari berada pada sudut -'+m.isha+'° di bawah ufuk barat (hilangnya cahaya senja merah), menurut kriteria '+namaMetode+'.';
+  document.getElementById('detailTitle').textContent=item.nama;
+  document.getElementById('detailJam').textContent=toHHMM(item.t);
+  document.getElementById('detailMetode').textContent='Metode aktif: '+namaMetode;
+  document.getElementById('detailDasar').textContent=dasar;
+  detailOverlay.classList.add('open');btnTutupDetail.focus();
 }
-
-const settingsOverlay = document.getElementById('settingsOverlay');
-const detailOverlay = document.getElementById('detailOverlay');
-const btnGear = document.getElementById('btnGear');
-const btnKeluar = document.getElementById('btnKeluar');
-const btnTutupSettings = document.getElementById('btnTutupSettings');
-const btnTutupDetail = document.getElementById('btnTutupDetail');
-
-btnGear.addEventListener('click', () => {
-  settingsOverlay.classList.add('open');
-  btnTutupSettings.focus();
-});
-btnTutupSettings.addEventListener('click', () => {
-  hentikanSemuaAudio();
-  settingsOverlay.classList.remove('open');
-  btnGear.focus();
-});
-btnTutupDetail.addEventListener('click', () => detailOverlay.classList.remove('open'));
-
-// --- LOGIKA TOMBOL KELUAR KLIK 2X & BACK REMOT ---
-let exitClickTimer = null;
-let waitingSecondExit = false;
-let lastExitTriggerAt = 0;
-
-function resetKonfirmasiKeluar() {
-  waitingSecondExit = false;
-  clearTimeout(exitClickTimer);
-  btnKeluar.classList.remove('confirm-exit');
-  btnKeluar.textContent = '⏻ Keluar';
-  setStatus(DEFAULT_FOOTER);
+function tampilkanDetailIslami(label,targetJdn,statusText,penjelasan){
+  const g=jdnToGregorian(targetJdn),h=jdnToIslamic(targetJdn);
+  document.getElementById('detailTitle').textContent=label;
+  document.getElementById('detailJam').textContent=g.day+' '+BULAN_MASEHI[g.month-1]+' '+g.year;
+  document.getElementById('detailMetode').textContent=h.day+' '+BULAN_HIJRIAH[h.month-1]+' '+h.year+' H — '+statusText;
+  document.getElementById('detailDasar').textContent=penjelasan;
+  detailOverlay.classList.add('open');btnTutupDetail.focus();
 }
-
-function eksekusiKeluarSekarang() {
-  resetKonfirmasiKeluar();
-  hentikanSemuaAudio();
-  if (typeof Native !== 'undefined') {
-    try {
-      if (typeof Native.keluarAplikasi === 'function') {
-        Native.keluarAplikasi();
-        return 'exiting';
-      }
-      if (typeof Native.tutupAplikasi === 'function') {
-        Native.tutupAplikasi();
-        return 'exiting';
-      }
-    } catch (e) { }
+const BULAN_HIJRIAH=["Muharram","Safar","Rabiul Awal","Rabiul Akhir","Jumadil Awal","Jumadil Akhir","Rajab","Syaban","Ramadhan","Syawal","Dzulqaidah","Dzulhijjah"];
+function gregorianToJDN(y,m,d){const a=Math.floor((14-m)/12),y2=y+4800-a,m2=m+12*a-3;return d+Math.floor((153*m2+2)/5)+365*y2+Math.floor(y2/4)-Math.floor(y2/100)+Math.floor(y2/400)-32045;}
+function islamicToJDN(year,month,day){return day+Math.ceil(29.5*(month-1))+(year-1)*354+Math.floor((3+11*year)/30)+1948440-1;}
+function jdnToIslamic(jdn){let year=Math.floor((30*(jdn-1948440)+10646)/10631),month=Math.min(12,Math.ceil((jdn-(29+islamicToJDN(year,1,1)))/29.5)+1),day=jdn-islamicToJDN(year,month,1)+1;return{year,month,day};}
+function tampilkanTanggalHijriah(){
+  const now=new Date(),jdn=gregorianToJDN(now.getFullYear(),now.getMonth()+1,now.getDate()),h=jdnToIslamic(jdn),elH=document.getElementById('tglHijriah');
+  if(elH)elH.textContent=h.day+' '+BULAN_HIJRIAH[h.month-1]+' '+h.year+' H';
+  const banner=document.getElementById('bannerHari');
+  if(banner){
+    if(h.month===9){banner.style.display='block';banner.textContent='🌙 Bulan Ramadhan '+h.year+' H — Hari ke-'+h.day;}
+    else if(h.month===10&&h.day===1){banner.style.display='block';banner.textContent='🎉 Selamat Idul Fitri '+h.year+' H, Mohon Maaf Lahir dan Batin';}
+    else if(h.month===12&&h.day===10){banner.style.display='block';banner.textContent='🕌 Selamat Hari Raya Idul Adha '+h.year+' H';}
+    else banner.style.display='none';
   }
-  try { window.close(); } catch (e) { }
-  return 'exit';
+  renderInfoIslami(h,jdn);
 }
-
-function prosesKeluarKlikDuaKali(sumber) {
-  const now = Date.now();
-  if (now - lastExitTriggerAt < 120) {
-    return waitingSecondExit ? 'wait' : 'exit';
-  }
-  lastExitTriggerAt = now;
-
-  if (!waitingSecondExit) {
-    waitingSecondExit = true;
-    btnKeluar.classList.add('confirm-exit');
-    btnKeluar.textContent = '⏻ Klik 1x Lagi';
-    const pesan = sumber === 'back'
-      ? 'Tekan Kembali sekali lagi untuk keluar dari aplikasi'
-      : 'Klik tombol Keluar sekali lagi untuk keluar';
-    setStatus('⚠️ ' + pesan);
-    if (typeof Native !== 'undefined' && typeof Native.tampilkanToast === 'function') {
-      Native.tampilkanToast(pesan);
-    }
-    clearTimeout(exitClickTimer);
-    exitClickTimer = setTimeout(resetKonfirmasiKeluar, 4000);
-    return 'wait';
-  }
-
-  return eksekusiKeluarSekarang();
-}
-
-btnKeluar.addEventListener('click', (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  prosesKeluarKlikDuaKali('button');
-});
-
-function tutupMenuDariRemot() {
-  if (detailOverlay.classList.contains('open')) {
-    detailOverlay.classList.remove('open');
-    return 'closed';
-  }
-  if (settingsOverlay.classList.contains('open')) {
-    hentikanSemuaAudio();
-    settingsOverlay.classList.remove('open');
-    btnGear.focus();
-    return 'closed';
-  }
-  return prosesKeluarKlikDuaKali('back');
-}
-
-document.addEventListener('keydown', (e) => {
-  const isBackKey = e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack' || e.keyCode === 4 || e.keyCode === 27;
-  if (isBackKey) {
-    if (detailOverlay.classList.contains('open')) {
-      e.preventDefault();
-      e.stopPropagation();
-      detailOverlay.classList.remove('open');
-      return;
-    }
-    if (settingsOverlay.classList.contains('open')) {
-      e.preventDefault();
-      e.stopPropagation();
-      hentikanSemuaAudio();
-      settingsOverlay.classList.remove('open');
-      btnGear.focus();
-      return;
-    }
-  }
-});
-
-function panggilTesPopup(slot) {
-  hentikanSemuaAudio();
-  if (typeof Native !== 'undefined') {
-    try {
-      if (typeof Native.tesPopupAdzan === 'function') {
-        Native.tesPopupAdzan(slot);
-        return;
-      }
-      if (typeof Native.tampilkanPopupAdzan === 'function') {
-        Native.tampilkanPopupAdzan(slot);
-        return;
-      }
-    } catch (e) { }
-  }
-  setStatus('🕌 Uji Pop-up ' + (slot === 'subuh' ? 'Subuh' : 'Dzuhur'));
-  mainkan(slot === 'subuh' ? 'subuh' : 'lainnya');
-}
-document.getElementById('btnPopupSubuh').addEventListener('click', () => panggilTesPopup('subuh'));
-document.getElementById('btnPopupDzuhur').addEventListener('click', () => panggilTesPopup('dzuhur'));
-
-function tampilkanDetailShalat(key) {
-  const item = jadwalCache.find(p => p.key === key);
-  if (!item) return;
-  const metode = selMetode.value, namaMetode = KETERANGAN_METODE[metode] || metode, m = METHODS[metode] || METHODS.kemenag;
-  let dasar = '';
-  if (key === 'subuh') dasar = 'Dimulai saat posisi matahari berada pada sudut -' + m.fajr + '° di bawah ufuk timur (terbitnya fajar shadiq), menurut kriteria ' + namaMetode + '.';
-  else if (key === 'dzuhur') dasar = 'Dimulai saat matahari tepat melewati titik kulminasi/meridian (tergelincir ke barat), ditambah 2 menit waktu ihtiyat (kehati-hatian). Waktu ini sama untuk semua metode.';
-  else if (key === 'ashar') dasar = 'Dimulai saat panjang bayangan suatu benda sama dengan panjang bendanya ditambah panjang bayangan saat tengah hari (kriteria mazhab Syafi\'i). Tidak dipengaruhi oleh pilihan metode di atas.';
-  else if (key === 'maghrib') dasar = 'Dimulai saat matahari terbenam penuh di ufuk barat, pada sudut -0.833° (memperhitungkan refraksi atmosfer dan jari-jari piringan matahari). Waktu ini sama untuk semua metode.';
-  else if (key === 'isya') dasar = 'Dimulai saat posisi matahari berada pada sudut -' + m.isha + '° di bawah ufuk barat (hilangnya cahaya senja merah), menurut kriteria ' + namaMetode + '.';
-  document.getElementById('detailTitle').textContent = item.nama;
-  document.getElementById('detailJam').textContent = toHHMM(item.t);
-  document.getElementById('detailMetode').textContent = 'Metode aktif: ' + namaMetode;
-  document.getElementById('detailDasar').textContent = dasar;
-  detailOverlay.classList.add('open');
-  btnTutupDetail.focus();
-}
-
-function tampilkanDetailIslami(label, targetJdn, statusText, penjelasan) {
-  const g = jdnToGregorian(targetJdn), h = jdnToIslamic(targetJdn);
-  document.getElementById('detailTitle').textContent = label;
-  document.getElementById('detailJam').textContent = g.day + ' ' + BULAN_MASEHI[g.month - 1] + ' ' + g.year;
-  document.getElementById('detailMetode').textContent = h.day + ' ' + BULAN_HIJRIAH[h.month - 1] + ' ' + h.year + ' H — ' + statusText;
-  document.getElementById('detailDasar').textContent = penjelasan;
-  detailOverlay.classList.add('open');
-  btnTutupDetail.focus();
-}
-
-const BULAN_HIJRIAH = ["Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir", "Jumadil Awal", "Jumadil Akhir", "Rajab", "Syaban", "Ramadhan", "Syawal", "Dzulqaidah", "Dzulhijjah"];
-function gregorianToJDN(y, m, d) { const a = Math.floor((14 - m) / 12), y2 = y + 4800 - a, m2 = m + 12 * a - 3; return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045; }
-function islamicToJDN(year, month, day) { return day + Math.ceil(29.5 * (month - 1)) + (year - 1) * 354 + Math.floor((3 + 11 * year) / 30) + 1948440 - 1; }
-function jdnToIslamic(jdn) { let year = Math.floor((30 * (jdn - 1948440) + 10646) / 10631), month = Math.min(12, Math.ceil((jdn - (29 + islamicToJDN(year, 1, 1))) / 29.5) + 1), day = jdn - islamicToJDN(year, month, 1) + 1; return { year, month, day }; }
-
-function tampilkanTanggalHijriah() {
-  const now = new Date(), jdn = gregorianToJDN(now.getFullYear(), now.getMonth() + 1, now.getDate()), h = jdnToIslamic(jdn), elH = document.getElementById('tglHijriah');
-  if (elH) elH.textContent = h.day + ' ' + BULAN_HIJRIAH[h.month - 1] + ' ' + h.year + ' H';
-  const banner = document.getElementById('bannerHari');
-  if (banner) {
-    if (h.month === 9) { banner.style.display = 'block'; banner.textContent = '🌙 Bulan Ramadhan ' + h.year + ' H — Hari ke-' + h.day; }
-    else if (h.month === 10 && h.day === 1) { banner.style.display = 'block'; banner.textContent = '🎉 Selamat Idul Fitri ' + h.year + ' H, Mohon Maaf Lahir dan Batin'; }
-    else if (h.month === 12 && h.day === 10) { banner.style.display = 'block'; banner.textContent = '🕌 Selamat Hari Raya Idul Adha ' + h.year + ' H'; }
-    else banner.style.display = 'none';
-  }
-  renderInfoIslami(h, jdn);
-}
-
-function jdnToGregorian(jdn) { const a = jdn + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor((146097 * b) / 4), d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor((1461 * d) / 4), m = Math.floor((5 * e + 2) / 153), day = e - Math.floor((153 * m + 2) / 5) + 1, month = m + 3 - 12 * Math.floor(m / 10), year = 100 * b + d - 4800 + Math.floor(m / 10); return { year, month, day }; }
-const BULAN_MASEHI = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-
-function renderInfoIslami(h, jdn) {
-  const box = document.getElementById('infoIslami');
-  if (!box) return;
-  const items = [];
-  const PENJELASAN = {
-    'Ramadhan': 'Bulan ke-9 kalender Hijriah, bulan wajib berpuasa bagi umat Islam. Dihitung dengan hisab tabular, sehingga tanggal bisa berbeda ±1 hari dari pengumuman resmi pemerintah (Sidang Isbat).',
-    'Idul Fitri': 'Hari raya 1 Syawal, menandai berakhirnya bulan Ramadhan. Dihitung dengan hisab tabular, bisa berbeda ±1 hari dari pengumuman resmi pemerintah (Sidang Isbat).',
-    'Idul Adha': 'Hari raya 10 Dzulhijjah, bertepatan dengan puncak ibadah haji dan disunnahkan berkurban. Dihitung dengan hisab tabular, bisa berbeda ±1 hari dari penetapan resmi.'
-  };
-  function buatItem(label, targetJdn, statusText) { const g = jdnToGregorian(targetJdn); return { label, tanggal: g.day + ' ' + BULAN_MASEHI[g.month - 1] + ' ' + g.year, status: statusText, targetJdn }; }
-  if (h.month === 9) items.push(buatItem('Ramadhan', jdn, 'Hari ke-' + h.day));
-  else { const t = islamicToJDN(h.year + (h.month > 9 ? 1 : 0), 9, 1); items.push(buatItem('Ramadhan', t, (t - jdn) + ' hari lagi')); }
-  if (h.month === 10 && h.day === 1) items.push(buatItem('Idul Fitri', jdn, 'Hari ini!'));
-  else { const t = islamicToJDN(h.year + ((h.month > 10 || (h.month === 10 && h.day > 1)) ? 1 : 0), 10, 1); items.push(buatItem('Idul Fitri', t, (t - jdn) + ' hari lagi')); }
-  if (h.month === 12 && h.day === 10) items.push(buatItem('Idul Adha', jdn, 'Hari ini!'));
-  else { const t = islamicToJDN(h.year + ((h.month === 12 && h.day > 10) ? 1 : 0), 12, 10); items.push(buatItem('Idul Adha', t, (t - jdn) + ' hari lagi')); }
-  box.innerHTML = items.map(it => '<div class="pcard"><div class="pname">' + it.label + '</div><div style="font-size:0.95vw;color:var(--muted);margin:0.15vh 0;">' + it.tanggal + '</div><div class="ptime" style="font-size:1.3vw;">' + it.status + '</div></div>').join('');
-  Array.from(box.children).forEach((el, i) => {
-    el.tabIndex = 0;
-    el.addEventListener('click', () => tampilkanDetailIslami(items[i].label, items[i].targetJdn, items[i].status, PENJELASAN[items[i].label]));
-    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tampilkanDetailIslami(items[i].label, items[i].targetJdn, items[i].status, PENJELASAN[items[i].label]); } });
+function jdnToGregorian(jdn){const a=jdn+32044,b=Math.floor((4*a+3)/146097),c=a-Math.floor((146097*b)/4),d=Math.floor((4*c+3)/1461),e=c-Math.floor((1461*d)/4),m=Math.floor((5*e+2)/153),day=e-Math.floor((153*m+2)/5)+1,month=m+3-12*Math.floor(m/10),year=100*b+d-4800+Math.floor(m/10);return{year,month,day};}
+const BULAN_MASEHI=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function renderInfoIslami(h,jdn){
+  const box=document.getElementById('infoIslami');if(!box)return;
+  const items=[];
+  const PENJELASAN={'Ramadhan':'Bulan ke-9 kalender Hijriah, bulan wajib berpuasa bagi umat Islam. Dihitung dengan hisab tabular, sehingga tanggal bisa berbeda ±1 hari dari pengumuman resmi pemerintah (Sidang Isbat).','Idul Fitri':'Hari raya 1 Syawal, menandai berakhirnya bulan Ramadhan. Dihitung dengan hisab tabular, bisa berbeda ±1 hari dari pengumuman resmi pemerintah (Sidang Isbat).','Idul Adha':'Hari raya 10 Dzulhijjah, bertepatan dengan puncak ibadah haji dan disunnahkan berkurban. Dihitung dengan hisab tabular, bisa berbeda ±1 hari dari penetapan resmi.'};
+  function buatItem(label,targetJdn,statusText){const g=jdnToGregorian(targetJdn);return{label,tanggal:g.day+' '+BULAN_MASEHI[g.month-1]+' '+g.year,status:statusText,targetJdn};}
+  if(h.month===9)items.push(buatItem('Ramadhan',jdn,'Hari ke-'+h.day));
+  else{const t=islamicToJDN(h.year+(h.month>9?1:0),9,1);items.push(buatItem('Ramadhan',t,(t-jdn)+' hari lagi'));}
+  if(h.month===10&&h.day===1)items.push(buatItem('Idul Fitri',jdn,'Hari ini!'));
+  else{const t=islamicToJDN(h.year+((h.month>10||(h.month===10&&h.day>1))?1:0),10,1);items.push(buatItem('Idul Fitri',t,(t-jdn)+' hari lagi'));}
+  if(h.month===12&&h.day===10)items.push(buatItem('Idul Adha',jdn,'Hari ini!'));
+  else{const t=islamicToJDN(h.year+((h.month===12&&h.day>10)?1:0),12,10);items.push(buatItem('Idul Adha',t,(t-jdn)+' hari lagi'));}
+  box.innerHTML=items.map(it=>'<div class="pcard"><div class="pname">'+it.label+'</div><div style="font-size:0.95vw;color:var(--muted);margin:0.15vh 0;">'+it.tanggal+'</div><div class="ptime" style="font-size:1.3vw;">'+it.status+'</div></div>').join('');
+  Array.from(box.children).forEach((el,i)=>{
+    el.tabIndex=0;
+    el.addEventListener('click',()=>tampilkanDetailIslami(items[i].label,items[i].targetJdn,items[i].status,PENJELASAN[items[i].label]));
+    el.addEventListener('keydown',(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tampilkanDetailIslami(items[i].label,items[i].targetJdn,items[i].status,PENJELASAN[items[i].label]);}});
   });
 }
-
-let tanggalTerakhirHijriah = null;
-function tickClock() {
-  const now = new Date(), hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
-  document.getElementById('jam').innerHTML = hh + ':' + mm + '<span class="sec">:' + ss + '</span>';
-  document.getElementById('tgl').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const tglSkrg = now.toDateString();
-  if (tglSkrg !== tanggalTerakhirHijriah) {
-    tanggalTerakhirHijriah = tglSkrg;
-    tampilkanTanggalHijriah();
-    if (coords) hitungDanTampilkan();
-  }
+let tanggalTerakhirHijriah=null;
+function tickClock(){
+  const now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0'),ss=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('jam').innerHTML=hh+':'+mm+'<span class="sec">:'+ss+'</span>';
+  document.getElementById('tgl').textContent=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const tglSkrg=now.toDateString();
+  if(tglSkrg!==tanggalTerakhirHijriah){tanggalTerakhirHijriah=tglSkrg;tampilkanTanggalHijriah();}
 }
-setInterval(tickClock, 1000);
-tickClock();
-
-const METHODS = { kemenag: { fajr: 20, isha: 18 }, muhammadiyah: { fajr: 18, isha: 18 }, mwl: { fajr: 18, isha: 17 }, isna: { fajr: 15, isha: 15 } };
-const dtr = d => d * Math.PI / 180, rtd = r => r * 180 / Math.PI;
-function fixAngle(a) { a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; }
-function fixHour(h) { h = h - 24 * Math.floor(h / 24); return h < 0 ? h + 24 : h; }
-function julian(y, m, d) { if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
-function sunPosition(jd) { const D = jd - 2451545.0, g = fixAngle(357.529 + 0.98560028 * D), q = fixAngle(280.459 + 0.98564736 * D), L = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g))), e = 23.439 - 0.00000036 * D, dec = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L)))); let RA = rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15; RA = fixHour(RA); return { dec: dec, eqt: q / 15 - RA }; }
-function sunAngleTime(jd, angle, lat, lng, tz, dir) { const { dec, eqt } = sunPosition(jd + 0.5), noon = 12 - lng / 15 - eqt + tz, num = -Math.sin(dtr(angle)) - Math.sin(dtr(lat)) * Math.sin(dtr(dec)), den = Math.cos(dtr(lat)) * Math.cos(dtr(dec)), ratio = num / den; if (Math.abs(ratio) > 1) return null; const t = rtd(Math.acos(ratio)) / 15; return noon + (dir === 'ccw' ? -t : t); }
-function asrTime(jd, lat, lng, tz, factor) { const { dec, eqt } = sunPosition(jd + 0.5), noon = 12 - lng / 15 - eqt + tz, a = rtd(Math.atan(1 / (factor + Math.tan(dtr(Math.abs(lat - dec)))))), num = Math.sin(dtr(a)) - Math.sin(dtr(lat)) * Math.sin(dtr(dec)), den = Math.cos(dtr(lat)) * Math.cos(dtr(dec)); return noon + rtd(Math.acos(num / den)) / 15; }
-function toHHMM(t) { if (t === null || isNaN(t)) return '--:--'; t = fixHour(t); const h = Math.floor(t), m = Math.round((t - h) * 60), hh = (m === 60 ? h + 1 : h), mm = (m === 60 ? 0 : m); return String(fixHour(hh)).padStart(2, '0').slice(0, 2) + ':' + String(mm).padStart(2, '0'); }
-
-let coords = null;
-function hitungWaktu(lat, lng, methodKey) {
-  const timezoneOffset = -new Date().getTimezoneOffset() / 60;
-  const m = METHODS[methodKey] || METHODS.kemenag, now = new Date(), jd = julian(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  const fajr = sunAngleTime(jd, m.fajr, lat, lng, timezoneOffset, 'ccw'), { eqt } = sunPosition(jd + 0.5), dzuhur = 12 - lng / 15 - eqt + timezoneOffset + (2 / 60), ashar = asrTime(jd, lat, lng, timezoneOffset, 1), maghrib = sunAngleTime(jd, 0.833, lat, lng, timezoneOffset, 'cw'), isya = sunAngleTime(jd, m.isha, lat, lng, timezoneOffset, 'cw');
-  return [{ key: 'subuh', nama: 'Subuh', t: fajr }, { key: 'dzuhur', nama: 'Dzuhur', t: dzuhur }, { key: 'ashar', nama: 'Ashar', t: ashar }, { key: 'maghrib', nama: 'Maghrib', t: maghrib }, { key: 'isya', nama: 'Isya', t: isya }];
+setInterval(tickClock,1000);tickClock();
+const METHODS={kemenag:{fajr:20,isha:18},muhammadiyah:{fajr:18,isha:18},mwl:{fajr:18,isha:17},isna:{fajr:15,isha:15}};
+const dtr=d=>d*Math.PI/180,rtd=r=>r*180/Math.PI;
+function fixAngle(a){a=a-360*Math.floor(a/360);return a<0?a+360:a;}
+function fixHour(h){h=h-24*Math.floor(h/24);return h<0?h+24:h;}
+function julian(y,m,d){if(m<=2){y-=1;m+=12;}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;}
+function sunPosition(jd){const D=jd-2451545.0,g=fixAngle(357.529+0.98560028*D),q=fixAngle(280.459+0.98564736*D),L=fixAngle(q+1.915*Math.sin(dtr(g))+0.020*Math.sin(dtr(2*g))),e=23.439-0.00000036*D,dec=rtd(Math.asin(Math.sin(dtr(e))*Math.sin(dtr(L))));let RA=rtd(Math.atan2(Math.cos(dtr(e))*Math.sin(dtr(L)),Math.cos(dtr(L))))/15;RA=fixHour(RA);return{dec:dec,eqt:q/15-RA};}
+function sunAngleTime(jd,angle,lat,lng,tz,dir){const{dec,eqt}=sunPosition(jd+0.5),noon=12-lng/15-eqt+tz,num=-Math.sin(dtr(angle))-Math.sin(dtr(lat))*Math.sin(dtr(dec)),den=Math.cos(dtr(lat))*Math.cos(dtr(dec)),ratio=num/den;if(Math.abs(ratio)>1)return null;const t=rtd(Math.acos(ratio))/15;return noon+(dir==='ccw'?-t:t);}
+function asrTime(jd,lat,lng,tz,factor){const{dec,eqt}=sunPosition(jd+0.5),noon=12-lng/15-eqt+tz,a=rtd(Math.atan(1/(factor+Math.tan(dtr(Math.abs(lat-dec)))))),num=Math.sin(dtr(a))-Math.sin(dtr(lat))*Math.sin(dtr(dec)),den=Math.cos(dtr(lat))*Math.cos(dtr(dec));return noon+rtd(Math.acos(num/den))/15;}
+function toHHMM(t){if(t===null||isNaN(t))return'--:--';t=fixHour(t);const h=Math.floor(t),m=Math.round((t-h)*60),hh=(m===60?h+1:h),mm=(m===60?0:m);return String(fixHour(hh)).padStart(2,'0').slice(0,2)+':'+String(mm).padStart(2,'0');}
+let coords=null,timezoneOffset=-new Date().getTimezoneOffset()/60;
+function hitungWaktu(lat,lng,methodKey){
+  const m=METHODS[methodKey]||METHODS.kemenag,now=new Date(),jd=julian(now.getFullYear(),now.getMonth()+1,now.getDate());
+  const fajr=sunAngleTime(jd,m.fajr,lat,lng,timezoneOffset,'ccw'),{eqt}=sunPosition(jd+0.5),dzuhur=12-lng/15-eqt+timezoneOffset+(2/60),ashar=asrTime(jd,lat,lng,timezoneOffset,1),maghrib=sunAngleTime(jd,0.833,lat,lng,timezoneOffset,'cw'),isya=sunAngleTime(jd,m.isha,lat,lng,timezoneOffset,'cw');
+  return[{key:'subuh',nama:'Subuh',t:fajr},{key:'dzuhur',nama:'Dzuhur',t:dzuhur},{key:'ashar',nama:'Ashar',t:ashar},{key:'maghrib',nama:'Maghrib',t:maghrib},{key:'isya',nama:'Isya',t:isya}];
 }
-
-let jadwalCache = [];
-function hitungDanTampilkan() {
-  if (!coords) return;
-  perbaruiBadgeMetode();
-  jadwalCache = hitungWaktu(coords.lat, coords.lng, selMetode.value);
-  renderCards();
-  updateCountdown();
-}
-
-function renderCards() {
-  const row = document.getElementById('prayerRow');
-  row.innerHTML = '';
-  jadwalCache.forEach(p => {
-    const div = document.createElement('div');
-    div.className = 'pcard';
-    div.tabIndex = 0;
-    div.id = 'card-' + p.key;
-    div.innerHTML = '<div class="pname">' + p.nama + '</div><div class="ptime">' + toHHMM(p.t) + '</div><div class="next-tag">BERIKUTNYA</div>';
-    div.addEventListener('click', () => tampilkanDetailShalat(p.key));
-    div.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tampilkanDetailShalat(p.key); } });
+let jadwalCache=[];
+function hitungDanTampilkan(){if(!coords)return;perbaruiBadgeMetode();jadwalCache=hitungWaktu(coords.lat,coords.lng,selMetode.value);renderCards();updateCountdown();}
+function renderCards(){
+  const row=document.getElementById('prayerRow');row.innerHTML='';
+  jadwalCache.forEach(p=>{
+    const div=document.createElement('div');div.className='pcard';div.tabIndex=0;div.id='card-'+p.key;
+    div.innerHTML='<div class="pname">'+p.nama+'</div><div class="ptime">'+toHHMM(p.t)+'</div><div class="next-tag">BERIKUTNYA</div>';
+    div.addEventListener('click',()=>tampilkanDetailShalat(p.key));
+    div.addEventListener('keydown',(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tampilkanDetailShalat(p.key);}});
     row.appendChild(div);
   });
 }
-
-function timeToDate(t) {
-  const now = new Date(), h = Math.floor(fixHour(t)), m = Math.round((fixHour(t) - h) * 60);
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
-}
-
-let lastNotified = '';
-function updateCountdown() {
-  if (!jadwalCache.length) return;
-  const now = new Date();
-  let next = null, nextDate = null, prevDate = null;
-  for (let i = 0; i < jadwalCache.length; i++) {
-    const p = jadwalCache[i];
-    if (p.t === null) continue;
-    const d = timeToDate(p.t);
-    if (d > now) {
-      next = p;
-      nextDate = d;
-      if (i > 0 && jadwalCache[i - 1].t !== null) prevDate = timeToDate(jadwalCache[i - 1].t);
-      else { prevDate = timeToDate(jadwalCache[jadwalCache.length - 1].t); prevDate.setDate(prevDate.getDate() - 1); }
-      break;
-    }
+function timeToDate(t){const now=new Date(),h=Math.floor(fixHour(t)),m=Math.round((fixHour(t)-h)*60);return new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0);}
+let lastNotified='';
+function updateCountdown(){
+  if(!jadwalCache.length)return;
+  const now=new Date();let next=null,nextDate=null,prevDate=null;
+  for(let i=0;i<jadwalCache.length;i++){
+    const p=jadwalCache[i];if(p.t===null)continue;
+    const d=timeToDate(p.t);
+    if(d>now){next=p;nextDate=d;if(i>0&&jadwalCache[i-1].t!==null)prevDate=timeToDate(jadwalCache[i-1].t);else{prevDate=timeToDate(jadwalCache[jadwalCache.length-1].t);prevDate.setDate(prevDate.getDate()-1);}break;}
   }
-  if (!next) {
-    next = jadwalCache[0];
-    nextDate = timeToDate(next.t);
-    nextDate.setDate(nextDate.getDate() + 1);
-    prevDate = timeToDate(jadwalCache[jadwalCache.length - 1].t);
-  }
-  document.getElementById('nextName').textContent = next.nama;
-  const diff = Math.max(0, nextDate - now), hh = String(Math.floor(diff / 3600000)).padStart(2, '0'), mm = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0'), ss = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-  document.getElementById('countdown').textContent = hh + ':' + mm + ':' + ss;
-  const fill = document.getElementById('progressFill');
-  if (fill && prevDate && nextDate) {
-    const total = Math.max(1, nextDate - prevDate), sudah = Math.max(0, Math.min(total, now - prevDate));
-    fill.style.width = ((sudah / total) * 100).toFixed(1) + '%';
-  }
-  document.querySelectorAll('.pcard').forEach(c => c.classList.remove('active'));
-  const el = document.getElementById('card-' + next.key);
-  if (el) el.classList.add('active');
-
-  // Hanya putar audio dari WebView jika berjalan di browser biasa (bukan Android Native yang sudah memakai AlarmManager)
-  const hasNative = typeof Native !== 'undefined';
-  if (!hasNative && diff < 1000 && lastNotified !== next.key + now.toDateString()) {
-    lastNotified = next.key + now.toDateString();
-    mainkan(next.key === 'subuh' ? 'subuh' : 'lainnya');
-  }
+  if(!next){next=jadwalCache[0];nextDate=timeToDate(next.t);nextDate.setDate(nextDate.getDate()+1);prevDate=timeToDate(jadwalCache[jadwalCache.length-1].t);}
+  document.getElementById('nextName').textContent=next.nama;
+  const diff=Math.max(0,nextDate-now),hh=String(Math.floor(diff/3600000)).padStart(2,'0'),mm=String(Math.floor((diff%3600000)/60000)).padStart(2,'0'),ss=String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+  document.getElementById('countdown').textContent=hh+':'+mm+':'+ss;
+  const fill=document.getElementById('progressFill');
+  if(fill&&prevDate&&nextDate){const total=Math.max(1,nextDate-prevDate),sudah=Math.max(0,Math.min(total,now-prevDate));fill.style.width=((sudah/total)*100).toFixed(1)+'%';}
+  document.querySelectorAll('.pcard').forEach(c=>c.classList.remove('active'));
+  const el=document.getElementById('card-'+next.key);if(el)el.classList.add('active');
+  if(diff<1000&&lastNotified!==next.key+now.toDateString()){lastNotified=next.key+now.toDateString();mainkan(next.key==='subuh'?'subuh':'lainnya');}
 }
-setInterval(updateCountdown, 1000);
-
-function rapikanTeksLokasi(teks) {
-  if (!teks) return teks;
-  return teks.replace(/,\s*Jawa,\s*Indonesia/i, ', Pekalongan, Jawa Tengah')
-    .replace(/,\s*Jawa Tengah,\s*Indonesia/i, ', Jawa Tengah')
-    .replace(/,\s*Indonesia$/i, '')
-    .replace(/,\s*Jawa,/i, ', Jawa Tengah,');
-}
-
-function lokasiDitolakNative() {
-  if (!coords) {
-    document.getElementById('locInfo').textContent = '📍 Izin lokasi belum diberikan. Tekan Aktifkan Lokasi & izinkan akses.';
-  }
-}
-
-function terimaLokasiNative(lat, lng, namaNative) {
-  lat = Number(lat);
-  lng = Number(lng);
-  if (isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0)) return;
-  coords = { lat: lat, lng: lng };
-  savePref('lat', coords.lat);
-  savePref('lng', coords.lng);
-  const namaBersih = namaNative ? rapikanTeksLokasi(namaNative) : '';
-  if (namaBersih) savePref('lokasiNama', namaBersih);
-  const cad = namaBersih || rapikanTeksLokasi(loadPref('lokasiNama', '')) || namaDariKoordinatLokal(coords.lat, coords.lng);
-  document.getElementById('locInfo').textContent = '📍 ' + (cad || ('Lokasi aktif (' + coords.lat.toFixed(2) + ', ' + coords.lng.toFixed(2) + ')'));
-  hitungDanTampilkan();
-  ambilNamaLokasi(coords.lat, coords.lng);
-}
-
-document.getElementById('btnLoc').addEventListener('click', aktifkanLokasi);
-function aktifkanLokasi() {
-  const info = document.getElementById('locInfo');
-  info.textContent = '📍 Meminta izin lokasi…';
-  if (typeof Native !== 'undefined' && typeof Native.mintaLokasiNative === 'function') {
-    try { Native.mintaLokasiNative(); } catch (e) { }
-  }
-  if (!('geolocation' in navigator)) {
-    if (!coords) info.textContent = '📍 Perangkat tidak mendukung lokasi otomatis.';
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(pos => {
-    terimaLokasiNative(pos.coords.latitude, pos.coords.longitude);
-    if (typeof Native !== 'undefined' && typeof Native.simpanLokasi === 'function') {
-      try { Native.simpanLokasi(coords.lat, coords.lng); syncNative(); } catch (e) { }
-    }
-  }, () => {
-    if (typeof Native !== 'undefined' && typeof Native.mintaLokasiNative === 'function') {
-      try { Native.mintaLokasiNative(); } catch (e) { }
-    }
-    if (!coords) {
-      info.textContent = '📍 Izin lokasi ditolak/gagal. Izinkan akses lokasi di pengaturan TV.';
-    }
-  }, { enableHighAccuracy: false, timeout: 10000 });
-}
-
-function namaDariKoordinatLokal(lat, lng) {
-  if (Math.abs(lat - (-6.87)) < 0.15 && Math.abs(lng - 109.62) < 0.15) return 'Wonokerto, Kab. Pekalongan, Jawa Tengah';
-  return null;
-}
-
-function perbaruiGpsOtomatis() {
-  if (!('geolocation' in navigator)) return;
-  navigator.geolocation.getCurrentPosition(pos => {
-    const latBaru = pos.coords.latitude, lngBaru = pos.coords.longitude, pindahJauh = !coords || Math.abs(latBaru - coords.lat) > 0.02 || Math.abs(lngBaru - coords.lng) > 0.02;
-    coords = { lat: latBaru, lng: lngBaru };
-    savePref('lat', coords.lat);
-    savePref('lng', coords.lng);
-    if (pindahJauh) {
-      savePref('lokasiNama', '');
-      const cad = namaDariKoordinatLokal(coords.lat, coords.lng);
-      document.getElementById('locInfo').textContent = '📍 ' + (cad || ('Lokasi aktif (' + coords.lat.toFixed(2) + ', ' + coords.lng.toFixed(2) + ')'));
-    }
+setInterval(updateCountdown,1000);
+function rapikanTeksLokasi(teks){if(!teks)return teks;return teks.replace(/,\s*Jawa,\s*Indonesia/i,', Pekalongan, Jawa Tengah').replace(/,\s*Jawa Tengah,\s*Indonesia/i,', Jawa Tengah').replace(/,\s*Indonesia$/i,'').replace(/,\s*Jawa,/i,', Jawa Tengah,');}
+document.getElementById('btnLoc').addEventListener('click',aktifkanLokasi);
+function aktifkanLokasi(){
+  const info=document.getElementById('locInfo');
+  if(!('geolocation' in navigator)){info.textContent='📍 Perangkat tidak mendukung lokasi otomatis.';return;}
+  info.textContent='📍 Meminta izin lokasi…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    coords={lat:pos.coords.latitude,lng:pos.coords.longitude};savePref('lat',coords.lat);savePref('lng',coords.lng);
+    info.textContent='📍 Lokasi aktif ('+coords.lat.toFixed(2)+', '+coords.lng.toFixed(2)+')';
     hitungDanTampilkan();
-    if (typeof Native !== 'undefined' && typeof Native.simpanLokasi === 'function') {
-      try { Native.simpanLokasi(coords.lat, coords.lng); syncNative(); } catch (e) { }
-    }
-    ambilNamaLokasi(coords.lat, coords.lng);
-  }, () => { }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+    if(typeof Native!=='undefined'){try{Native.simpanLokasi(coords.lat,coords.lng);syncNative();}catch(e){}}
+    ambilNamaLokasi(coords.lat,coords.lng);
+  },err=>{info.textContent='📍 Izin lokasi ditolak/gagal. Izinkan akses lokasi di pengaturan TV.';},{enableHighAccuracy:false,timeout:10000});
 }
-
-(function initLoc() {
-  const lat = loadPref('lat', null), lng = loadPref('lng', null);
-  if (lat && lng) {
-    coords = { lat: parseFloat(lat), lng: parseFloat(lng) };
-    const namaTersimpan = rapikanTeksLokasi(loadPref('lokasiNama', null)) || namaDariKoordinatLokal(coords.lat, coords.lng);
-    document.getElementById('locInfo').textContent = '📍 ' + (namaTersimpan || ('Lokasi tersimpan (' + coords.lat.toFixed(2) + ', ' + coords.lng.toFixed(2) + ')'));
+function namaDariKoordinatLokal(lat,lng){if(Math.abs(lat-(-6.87))<0.15&&Math.abs(lng-109.62)<0.15)return'Wonokerto, Kab. Pekalongan, Jawa Tengah';return null;}
+function perbaruiGpsOtomatis(){
+  if(!('geolocation' in navigator))return;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const latBaru=pos.coords.latitude,lngBaru=pos.coords.longitude,pindahJauh=!coords||Math.abs(latBaru-coords.lat)>0.02||Math.abs(lngBaru-coords.lng)>0.02;
+    coords={lat:latBaru,lng:lngBaru};savePref('lat',coords.lat);savePref('lng',coords.lng);
+    if(pindahJauh){savePref('lokasiNama','');const cad=namaDariKoordinatLokal(coords.lat,coords.lng);document.getElementById('locInfo').textContent='📍 '+(cad||('Lokasi aktif ('+coords.lat.toFixed(2)+', '+coords.lng.toFixed(2)+')'));}
     hitungDanTampilkan();
-    if (typeof Native !== 'undefined' && typeof Native.simpanLokasi === 'function') {
-      try { Native.simpanLokasi(coords.lat, coords.lng, namaTersimpan || null); syncNative(); } catch (e) { }
-    }
-    ambilNamaLokasi(coords.lat, coords.lng);
+    if(typeof Native!=='undefined'){try{Native.simpanLokasi(coords.lat,coords.lng);syncNative();}catch(e){}}
+    ambilNamaLokasi(coords.lat,coords.lng);
+  },()=>{},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+}
+(function initLoc(){
+  const lat=loadPref('lat',null),lng=loadPref('lng',null);
+  if(lat&&lng){
+    coords={lat:parseFloat(lat),lng:parseFloat(lng)};
+    const namaTersimpan=rapikanTeksLokasi(loadPref('lokasiNama',null))||namaDariKoordinatLokal(coords.lat,coords.lng);
+    document.getElementById('locInfo').textContent='📍 '+(namaTersimpan||('Lokasi tersimpan ('+coords.lat.toFixed(2)+', '+coords.lng.toFixed(2)+')'));
+    hitungDanTampilkan();
+    if(typeof Native!=='undefined'){try{Native.simpanLokasi(coords.lat,coords.lng);syncNative();}catch(e){}}
+    ambilNamaLokasi(coords.lat,coords.lng);
   }
-  setTimeout(perbaruiGpsOtomatis, 1500);
+  setTimeout(perbaruiGpsOtomatis,1500);
 })();
-
-async function ambilNamaLokasi(lat, lng) {
-  try {
-    const res = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lng + '&localityLanguage=id');
-    if (!res.ok) throw new Error('gagal');
-    const data = await res.json(), bagian = [];
-    if (data.locality) bagian.push(data.locality);
-    if (data.city && data.city !== data.locality) bagian.push(data.city);
-    if (data.localityInfo && Array.isArray(data.localityInfo.administrative)) {
-      const kab = data.localityInfo.administrative.find(a => a.adminLevel === 5 || (a.name && a.name.toLowerCase().includes('kabupaten')));
-      if (kab && !bagian.includes(kab.name)) bagian.push(kab.name);
-    }
-    if (data.principalSubdivision) {
-      const prov = data.principalSubdivision === 'Jawa' ? 'Jawa Tengah' : data.principalSubdivision;
-      if (!bagian.includes(prov)) bagian.push(prov);
-    }
-    const nama = rapikanTeksLokasi(bagian.filter(Boolean).join(', ')) || namaDariKoordinatLokal(lat, lng);
-    if (nama) {
-      savePref('lokasiNama', nama);
-      document.getElementById('locInfo').textContent = '📍 ' + nama;
-      if (typeof Native !== 'undefined' && typeof Native.simpanLokasi === 'function') {
-        try { Native.simpanLokasi(lat, lng, nama); } catch (e) { }
-      }
-    }
-  } catch (e) {
-    const cad = namaDariKoordinatLokal(lat, lng);
-    if (cad) document.getElementById('locInfo').textContent = '📍 ' + cad;
-  }
+async function ambilNamaLokasi(lat,lng){
+  try{
+    const res=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lng+'&localityLanguage=id');
+    if(!res.ok)throw new Error('gagal');
+    const data=await res.json(),bagian=[];
+    if(data.locality)bagian.push(data.locality);
+    if(data.city&&data.city!==data.locality)bagian.push(data.city);
+    if(data.localityInfo&&Array.isArray(data.localityInfo.administrative)){const kab=data.localityInfo.administrative.find(a=>a.adminLevel===5||(a.name&&a.name.toLowerCase().includes('kabupaten')));if(kab&&!bagian.includes(kab.name))bagian.push(kab.name);}
+    if(data.principalSubdivision){const prov=data.principalSubdivision==='Jawa'?'Jawa Tengah':data.principalSubdivision;if(!bagian.includes(prov))bagian.push(prov);}
+    const nama=rapikanTeksLokasi(bagian.filter(Boolean).join(', '))||namaDariKoordinatLokal(lat,lng);
+    if(nama){savePref('lokasiNama',nama);document.getElementById('locInfo').textContent='📍 '+nama;}
+  }catch(e){const cad=namaDariKoordinatLokal(lat,lng);if(cad)document.getElementById('locInfo').textContent='📍 '+cad;}
 }
-
-const volSlider = document.getElementById('volSlider');
-const volLabel = document.getElementById('volLabel');
-function getVolume() { return (parseInt(volSlider.value, 10) || 80) / 100; }
-function updateVol(val) {
-  val = Math.max(0, Math.min(100, val));
-  volSlider.value = val;
-  if (volLabel) volLabel.textContent = val + '%';
-  savePref('volume', val);
-  syncNative();
-}
-updateVol(parseInt(loadPref('volume', '80'), 10) || 80);
-document.getElementById('btnVolMin').addEventListener('click', () => updateVol(parseInt(volSlider.value, 10) - 10));
-document.getElementById('btnVolPlus').addEventListener('click', () => updateVol(parseInt(volSlider.value, 10) + 10));
-
-let actx = null;
-function nadaCtx() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; }
-function beep(freq, start, dur, type) {
-  const ctx = nadaCtx(), osc = ctx.createOscillator(), gain = ctx.createGain();
-  osc.type = type || 'sine';
-  osc.frequency.value = freq;
-  const vol = 0.25 * getVolume();
-  gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
-  gain.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0001), ctx.currentTime + start + 0.05);
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(ctx.currentTime + start);
-  osc.stop(ctx.currentTime + start + dur + 0.05);
-}
-function mainkanBeep() { beep(523, 0, 0.5); beep(523, 0.6, 0.5); beep(523, 1.2, 0.5); }
-
-let audioAktifSekarang = null, tombolTesAktif = null;
-function resetTombolTes() {
-  if (tombolTesAktif) {
-    tombolTesAktif.textContent = '🔔 Tes';
-    tombolTesAktif = null;
-  }
-}
-function hentikanSemuaAudio() {
-  if (audioAktifSekarang) {
-    try { audioAktifSekarang.pause(); audioAktifSekarang.currentTime = 0; } catch (e) { }
-    audioAktifSekarang = null;
-  }
-  if (typeof Native !== 'undefined' && typeof Native.hentikanTes === 'function') {
-    try { Native.hentikanTes(); } catch (e) { }
-  }
-  resetTombolTes();
-}
-
-const SLOTS = {};
-function setupSlot(slot, labelNama) {
-  const sel = document.getElementById('selNada-' + slot),
-        btnTest = document.getElementById('btnTest-' + slot),
-        btnUpload = document.getElementById('btnUpload-' + slot),
-        btnHapus = document.getElementById('btnHapus-' + slot),
-        fileInput = document.getElementById('fileAdzan-' + slot),
-        fileNameLabel = document.getElementById('fileNameLabel-' + slot);
-  const state = { data: loadPref('customAdzan-' + slot + '-data', null), name: loadPref('customAdzan-' + slot + '-name', '') };
-  sel.value = loadPref('nada-' + slot, 'bawaan');
-
-  function refresh() {
-    const adaFile = loadPref('customAdzan-' + slot + '-hasfile', null) === 'true';
-    if (adaFile) {
-      fileNameLabel.textContent = '🎵 ' + labelNama + ': ' + (loadPref('customAdzan-' + slot + '-name', '') || 'audio kustom');
-      btnHapus.style.display = 'inline-block';
-    } else {
-      fileNameLabel.textContent = '';
-      btnHapus.style.display = 'none';
-      if (sel.value === 'custom') {
-        sel.value = 'bawaan';
-        savePref('nada-' + slot, 'bawaan');
-      }
-    }
+const volSlider=document.getElementById('volSlider');
+const volLabel=document.getElementById('volLabel');
+function getVolume(){return(parseInt(volSlider.value,10)||80)/100;}
+function updateVol(val){val=Math.max(0,Math.min(100,val));volSlider.value=val;if(volLabel)volLabel.textContent=val+'%';savePref('volume',val);syncNative();}
+updateVol(parseInt(loadPref('volume','80'),10)||80);
+document.getElementById('btnVolMin').addEventListener('click',()=>updateVol(parseInt(volSlider.value,10)-10));
+document.getElementById('btnVolPlus').addEventListener('click',()=>updateVol(parseInt(volSlider.value,10)+10));
+let actx=null;function nadaCtx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx;}
+function beep(freq,start,dur,type){const ctx=nadaCtx(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type||'sine';osc.frequency.value=freq;const vol=0.25*getVolume();gain.gain.setValueAtTime(0.0001,ctx.currentTime+start);gain.gain.exponentialRampToValueAtTime(Math.max(vol,0.0001),ctx.currentTime+start+0.05);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+start+dur);osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+start);osc.stop(ctx.currentTime+start+dur+0.05);}
+function mainkanBeep(){beep(523,0,0.5);beep(523,0.6,0.5);beep(523,1.2,0.5);}
+let audioAktifSekarang=null,tombolTesAktif=null;
+function resetTombolTes(){if(tombolTesAktif){tombolTesAktif.textContent='🔔 Tes';tombolTesAktif=null;}}
+function hentikanSemuaAudio(){if(audioAktifSekarang){try{audioAktifSekarang.pause();audioAktifSekarang.currentTime=0;}catch(e){}audioAktifSekarang=null;}if(typeof Native!=='undefined'&&typeof Native.hentikanTes==='function'){try{Native.hentikanTes();}catch(e){}}resetTombolTes();}
+const SLOTS={};
+function setupSlot(slot,labelNama){
+  const sel=document.getElementById('selNada-'+slot),btnTest=document.getElementById('btnTest-'+slot),btnUpload=document.getElementById('btnUpload-'+slot),btnHapus=document.getElementById('btnHapus-'+slot),fileInput=document.getElementById('fileAdzan-'+slot),fileNameLabel=document.getElementById('fileNameLabel-'+slot);
+  const state={data:loadPref('customAdzan-'+slot+'-data',null),name:loadPref('customAdzan-'+slot+'-name','')};
+  sel.value=loadPref('nada-'+slot,'bawaan');
+  function refresh(){
+    const adaFile=loadPref('customAdzan-'+slot+'-hasfile',null)==='true';
+    if(adaFile){fileNameLabel.textContent='🎵 '+labelNama+': '+(loadPref('customAdzan-'+slot+'-name','')||'audio kustom');btnHapus.style.display='inline-block';}
+    else{fileNameLabel.textContent='';btnHapus.style.display='none';if(sel.value==='custom'){sel.value='bawaan';savePref('nada-'+slot,'bawaan');}}
   }
   refresh();
-
-  sel.addEventListener('change', () => { savePref('nada-' + slot, sel.value); syncNative(); });
-  btnUpload.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    if (f.size > 3 * 1024 * 1024) {
-      setStatus('File terlalu besar (maks sekitar 3MB). Pilih audio yang lebih pendek.');
-      return;
-    }
-    const hasNative = typeof Native !== 'undefined' && typeof Native.simpanAudioBase64 === 'function';
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        if (!hasNative) {
-          savePref('customAdzan-' + slot + '-data', reader.result);
-          state.data = reader.result;
-        }
-        savePref('customAdzan-' + slot + '-name', f.name);
-        savePref('customAdzan-' + slot + '-hasfile', 'true');
-        state.name = f.name;
-        sel.value = 'custom';
-        savePref('nada-' + slot, 'custom');
-        refresh();
-        if (hasNative) {
-          try { Native.simpanAudioBase64(slot, reader.result, f.name); } catch (e) { }
-        }
-        syncNative();
-        setStatus('Audio ' + labelNama.toLowerCase() + ' berhasil diunggah dan tersimpan di perangkat ini.');
-      } catch (err) {
-        setStatus('Gagal menyimpan audio (penyimpanan perangkat mungkin penuh). Coba file yang lebih kecil.');
-      }
+  sel.addEventListener('change',()=>{savePref('nada-'+slot,sel.value);syncNative();});
+  btnUpload.addEventListener('click',()=>fileInput.click());
+  fileInput.addEventListener('change',(e)=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    if(f.size>3*1024*1024){document.getElementById('statusMsg').textContent='File terlalu besar (maks sekitar 3MB). Pilih audio yang lebih pendek.';return;}
+    const hasNative=typeof Native!=='undefined'&&typeof Native.simpanAudioBase64==='function',reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        if(!hasNative){savePref('customAdzan-'+slot+'-data',reader.result);state.data=reader.result;}
+        savePref('customAdzan-'+slot+'-name',f.name);savePref('customAdzan-'+slot+'-hasfile','true');state.name=f.name;sel.value='custom';savePref('nada-'+slot,'custom');refresh();
+        if(hasNative){try{Native.simpanAudioBase64(slot,reader.result,f.name);}catch(e){}}
+        document.getElementById('statusMsg').textContent='Audio '+labelNama.toLowerCase()+' berhasil diunggah dan tersimpan di perangkat ini.';
+      }catch(err){document.getElementById('statusMsg').textContent='Gagal menyimpan audio (penyimpanan perangkat mungkin penuh). Coba file yang lebih kecil.';}
     };
     reader.readAsDataURL(f);
   });
-
-  btnHapus.addEventListener('click', () => {
-    try {
-      localStorage.removeItem('customAdzan-' + slot + '-data');
-      localStorage.removeItem('customAdzan-' + slot + '-name');
-      localStorage.removeItem('customAdzan-' + slot + '-hasfile');
-    } catch (e) { }
-    state.data = null;
-    state.name = '';
-    refresh();
-    if (typeof Native !== 'undefined' && typeof Native.hapusAudioNative === 'function') {
-      try { Native.hapusAudioNative(slot); } catch (e) { }
-    }
-    syncNative();
-    setStatus('Audio ' + labelNama.toLowerCase() + ' dihapus. Kembali ke nada bawaan.');
+  btnHapus.addEventListener('click',()=>{
+    try{localStorage.removeItem('customAdzan-'+slot+'-data');localStorage.removeItem('customAdzan-'+slot+'-name');localStorage.removeItem('customAdzan-'+slot+'-hasfile');}catch(e){}
+    state.data=null;state.name='';refresh();
+    if(typeof Native!=='undefined'&&typeof Native.hapusAudioNative==='function'){try{Native.hapusAudioNative(slot);}catch(e){}}
+    document.getElementById('statusMsg').textContent='Audio '+labelNama.toLowerCase()+' dihapus. Kembali ke nada bawaan.';
   });
-
-  btnTest.addEventListener('click', () => {
-    if (tombolTesAktif === btnTest) {
-      hentikanSemuaAudio();
-    } else {
-      hentikanSemuaAudio();
-      tombolTesAktif = btnTest;
-      btnTest.textContent = '⏹️ Stop';
-      mainkan(slot);
-    }
-  });
-
-  SLOTS[slot] = { sel, state };
+  btnTest.addEventListener('click',()=>{if(tombolTesAktif===btnTest)hentikanSemuaAudio();else{hentikanSemuaAudio();tombolTesAktif=btnTest;btnTest.textContent='⏹️ Stop';mainkan(slot);}});
+  if('Notification'in window&&Notification.permission==='default'){btnTest.addEventListener('click',()=>{try{Notification.requestPermission();}catch(e){}},{once:true});}
+  SLOTS[slot]={sel,state};
 }
-
-setupSlot('subuh', 'Suara Subuh');
-setupSlot('lainnya', 'Suara Lainnya');
-volSlider.addEventListener('input', syncNative);
-syncNative();
-
-function mainkan(slot) {
-  const { sel, state } = SLOTS[slot], jenis = sel.value;
-  if (jenis === 'custom') {
-    if (typeof Native !== 'undefined' && typeof Native.mainkanTes === 'function') {
-      try { Native.mainkanTes(slot); } catch (e) { mainkanBeep(); setTimeout(resetTombolTes, 1800); }
-    } else if (state.data) {
-      const audio = new Audio(state.data);
-      audio.volume = getVolume();
-      audio.onended = () => { if (audioAktifSekarang === audio) audioAktifSekarang = null; resetTombolTes(); };
-      audioAktifSekarang = audio;
-      audio.play().catch(() => { setStatus('Tidak bisa memutar audio kustom otomatis di browser ini.'); resetTombolTes(); });
-    } else {
-      mainkanBeep();
-      setTimeout(resetTombolTes, 1800);
-    }
-  } else if (jenis === 'adzan_biasa' || jenis === 'adzan_fajr') {
-    const audio = new Audio(jenis + '.mp3');
-    audio.volume = getVolume();
-    audio.onended = () => { if (audioAktifSekarang === audio) audioAktifSekarang = null; resetTombolTes(); };
-    audioAktifSekarang = audio;
-    audio.play().catch(() => { mainkanBeep(); setTimeout(resetTombolTes, 1800); });
-  } else {
-    mainkanBeep();
-    setTimeout(resetTombolTes, 1800);
-  }
+setupSlot('subuh','Suara Subuh');setupSlot('lainnya','Suara Lainnya');volSlider.addEventListener('input',syncNative);syncNative();
+function mainkan(slot){
+  const{sel,state}=SLOTS[slot],jenis=sel.value;
+  if(jenis==='custom'){
+    if(typeof Native!=='undefined'&&typeof Native.mainkanTes==='function'){try{Native.mainkanTes(slot);}catch(e){mainkanBeep();setTimeout(resetTombolTes,1800);}}
+    else if(state.data){const audio=new Audio(state.data);audio.volume=getVolume();audio.onended=()=>{if(audioAktifSekarang===audio)audioAktifSekarang=null;resetTombolTes();};audioAktifSekarang=audio;audio.play().catch(()=>{document.getElementById('statusMsg').textContent='Tidak bisa memutar audio kustom otomatis di browser ini.';resetTombolTes();});}
+    else{mainkanBeep();setTimeout(resetTombolTes,1800);}
+  }else if(jenis==='adzan_biasa'||jenis==='adzan_fajr'){
+    const audio=new Audio(jenis+'.mp3');audio.volume=getVolume();audio.onended=()=>{if(audioAktifSekarang===audio)audioAktifSekarang=null;resetTombolTes();};audioAktifSekarang=audio;audio.play().catch(()=>{mainkanBeep();setTimeout(resetTombolTes,1800);});
+  }else{mainkanBeep();setTimeout(resetTombolTes,1800);}
+  if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Waktu Shalat',{body:'Saatnya shalat.'});}catch(e){}}
 }
-
-// --- NAVIGASI D-PAD REMOT DI DALAM MODAL & TOMBOL ---
-function getFocusableInModal(overlay) {
-  if (!overlay || !overlay.classList.contains('open')) return [];
-  return Array.from(overlay.querySelectorAll('button, select, [tabindex="0"]'))
-    .filter(el => el.offsetParent !== null && !el.disabled);
-}
-
-document.addEventListener('keydown', (e) => {
-  const activeOverlay = detailOverlay.classList.contains('open')
-    ? detailOverlay
-    : (settingsOverlay.classList.contains('open') ? settingsOverlay : null);
-  if (!activeOverlay) return;
-
-  const items = getFocusableInModal(activeOverlay);
-  if (!items.length) return;
-  const idx = items.indexOf(document.activeElement);
-
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.keyCode === 22 || e.keyCode === 20) {
-    e.preventDefault();
-    e.stopPropagation();
-    const nextIdx = idx < 0 ? 0 : (idx + 1) % items.length;
-    items[nextIdx].focus();
-  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.keyCode === 21 || e.keyCode === 19) {
-    e.preventDefault();
-    e.stopPropagation();
-    const prevIdx = idx <= 0 ? items.length - 1 : idx - 1;
-    items[prevIdx].focus();
-  } else if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 23 || e.keyCode === 66) {
-    const el = document.activeElement;
-    if (el && el.tagName === 'BUTTON') {
-      e.preventDefault();
-      e.stopPropagation();
-      el.click();
-    }
-  }
-}, true);
-
 </script>
 </body>
 </html>
