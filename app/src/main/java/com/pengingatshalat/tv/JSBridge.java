@@ -49,6 +49,10 @@ public class JSBridge {
     @JavascriptInterface
     public void simpanAudioBase64(String slot, String dataUrl, String fileName) {
         try {
+            if (dataUrl == null || dataUrl.isEmpty()) {
+                tampilkanToast("Gagal: data audio kosong untuk " + slot);
+                return;
+            }
             int comma = dataUrl.indexOf(',');
             String base64 = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
             byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
@@ -64,6 +68,16 @@ public class JSBridge {
             e.putString("audio_path_" + slot, out.getAbsolutePath());
             e.putString("audio_name_" + slot, fileName);
             e.apply();
+            tampilkanToast("Audio tersimpan (" + bytes.length + " bytes): " + out.getName());
+        } catch (Exception ex) {
+            tampilkanToast("Gagal simpan audio " + slot + ": " + ex.getMessage());
+        }
+    }
+
+    private void tampilkanToast(String pesan) {
+        try {
+            android.os.Handler main = new android.os.Handler(context.getMainLooper());
+            main.post(() -> Toast.makeText(context, pesan, Toast.LENGTH_LONG).show());
         } catch (Exception ignored) { }
     }
 
@@ -83,9 +97,15 @@ public class JSBridge {
     public void mainkanTes(String slot) {
         hentikanTes();
         String path = prefs().getString("audio_path_" + slot, null);
-        if (path == null) return;
+        if (path == null) {
+            tampilkanToast("Belum ada audio tersimpan untuk " + slot + " (coba unggah ulang)");
+            return;
+        }
         File f = new File(path);
-        if (!f.exists()) return;
+        if (!f.exists()) {
+            tampilkanToast("File audio hilang dari penyimpanan: " + path);
+            return;
+        }
         try {
             testPlayer = new MediaPlayer();
             testPlayer.setDataSource(path);
@@ -96,7 +116,9 @@ public class JSBridge {
             });
             testPlayer.prepare();
             testPlayer.start();
-        } catch (Exception ignored) { }
+        } catch (Exception ex) {
+            tampilkanToast("Gagal memutar audio: " + ex.getMessage());
+        }
     }
 
     @JavascriptInterface
