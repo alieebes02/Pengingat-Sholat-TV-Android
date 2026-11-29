@@ -14,29 +14,27 @@ public class BootReceiver extends BroadcastReceiver {
         if (intent == null || intent.getAction() == null) return;
 
         String action = intent.getAction();
-        if ("android.intent.action.TIME_SET".equals(action)
-                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
-            AlarmScheduler.scheduleAll(context);
-            return;
-        }
-
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)
                 || "android.intent.action.QUICKBOOT_POWERON".equals(action)) {
 
+            // 1. Jadwalkan ulang semua alarm adzan di latar belakang
             AlarmScheduler.scheduleAll(context);
 
+            // 2. Cek apakah fitur Auto-Start TV diaktifkan (default: aktif / true)
             boolean autoStart = true;
             try {
                 SharedPreferences prefs = context.getSharedPreferences("pengingat_shalat", Context.MODE_PRIVATE);
                 autoStart = prefs.getBoolean("auto_start_tv", true);
             } catch (IllegalStateException e) {
+                // Jika perangkat masih terkunci (Direct Boot), tunda buka layar sampai BOOT_COMPLETED
                 if (Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)) {
                     return;
                 }
             }
 
             if (autoStart) {
+                // Android 10+ membutuhkan izin Overlay (canDrawOverlays) untuk membuka Activity saat boot
                 boolean bolehBukaLayar = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
                         || Settings.canDrawOverlays(context);
 

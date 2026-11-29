@@ -3,16 +3,12 @@ package com.pengingatshalat.tv;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
-import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.ToneGenerator;
@@ -21,9 +17,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.KeyEvent;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -38,8 +32,6 @@ public class AlarmOverlayService extends Service {
     private FrameLayout overlayView;
     private MediaPlayer mediaPlayer;
     private ToneGenerator toneGenerator;
-    private AudioManager audioManager;
-    private AudioFocusRequest audioFocusRequest;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable autoFinish;
 
@@ -48,12 +40,8 @@ public class AlarmOverlayService extends Service {
         String slot = intent != null ? intent.getStringExtra("slot") : null;
         if (slot == null) slot = "lainnya";
 
-        bersihkanMediaDanOverlay();
-        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-
         mulaiForeground();
         tampilkanOverlay(slot);
-        mintaAudioFocus();
         mainkanDanTutupOtomatis(slot);
         return START_NOT_STICKY;
     }
@@ -73,13 +61,24 @@ public class AlarmOverlayService extends Service {
         startForeground(2001, b.build());
     }
 
+    private String namaDariKey(String key) {
+        switch (key) {
+            case "subuh": return "Subuh";
+            case "dzuhur": return "Dzuhur";
+            case "ashar": return "Ashar";
+            case "maghrib": return "Maghrib";
+            case "isya": return "Isya";
+            default: return "Shalat";
+        }
+    }
+
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
     private void tampilkanOverlay(String slot) {
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-        String nama = PrayerTimes.namaDariKey(slot);
+        String nama = namaDariKey(slot);
 
         overlayView = new FrameLayout(this);
         overlayView.setBackgroundColor(Color.parseColor("#CC0B1B2B"));
@@ -113,37 +112,10 @@ public class AlarmOverlayService extends Service {
         tvSub.setTextSize(18);
         tvSub.setTextColor(Color.parseColor("#F2EDE4"));
         tvSub.setGravity(Gravity.CENTER);
-        tvSub.setPadding(0, 0, 0, dp(24));
-
-        Button btnTutup = new Button(this);
-        btnTutup.setText("Tutup Pengingat");
-        btnTutup.setTextSize(16);
-        btnTutup.setTextColor(Color.parseColor("#0B1B2B"));
-        btnTutup.setAllCaps(false);
-        btnTutup.setPadding(dp(32), dp(14), dp(32), dp(14));
-        btnTutup.setFocusable(true);
-        btnTutup.setFocusableInTouchMode(true);
-
-        GradientDrawable btnNormal = new GradientDrawable();
-        btnNormal.setColor(Color.parseColor("#D9A441"));
-        btnNormal.setCornerRadius(999f);
-
-        GradientDrawable btnFocused = new GradientDrawable();
-        btnFocused.setColor(Color.parseColor("#F4C96B"));
-        btnFocused.setCornerRadius(999f);
-        btnFocused.setStroke(4, Color.parseColor("#FFFFFF"));
-
-        StateListDrawable btnStates = new StateListDrawable();
-        btnStates.addState(new int[]{android.R.attr.state_focused}, btnFocused);
-        btnStates.addState(new int[]{android.R.attr.state_pressed}, btnFocused);
-        btnStates.addState(new int[]{}, btnNormal);
-        btnTutup.setBackground(btnStates);
-        btnTutup.setOnClickListener(v -> tutupOverlayDanService());
 
         card.addView(tvIcon);
         card.addView(tvJudul);
         card.addView(tvSub);
-        card.addView(btnTutup);
 
         FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
@@ -164,7 +136,7 @@ public class AlarmOverlayService extends Service {
         overlayView.setFocusable(true);
         overlayView.setFocusableInTouchMode(true);
         overlayView.setOnKeyListener((v, keyCode, event) -> {
-            if (keyCode == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
+            if (keyCode == android.view.KeyEvent.KEYCODE_BACK && event.getAction() == android.view.KeyEvent.ACTION_UP) {
                 tutupOverlayDanService();
                 return true;
             }
@@ -173,73 +145,22 @@ public class AlarmOverlayService extends Service {
 
         try {
             windowManager.addView(overlayView, params);
-            btnTutup.requestFocus();
+            overlayView.requestFocus();
         } catch (Exception ignored) { }
-    }
-
-    private void mintaAudioFocus() {
-        if (audioManager == null) return;
-        try {
-            AudioAttributes attrs = buatAudioAttributes();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-                        .setAudioAttributes(attrs)
-                        .setWillPauseWhenDucked(true)
-                        .build();
-                audioManager.requestAudioFocus(audioFocusRequest);
-            } else {
-                audioManager.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
-            }
-        } catch (Exception ignored) { }
-    }
-
-    private void lepasAudioFocus() {
-        if (audioManager == null) return;
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
-                audioManager.abandonAudioFocusRequest(audioFocusRequest);
-            } else {
-                audioManager.abandonAudioFocus(null);
-            }
-        } catch (Exception ignored) { }
-    }
-
-    private AudioAttributes buatAudioAttributes() {
-        return new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                .build();
-    }
-
-    private void bersihkanMediaDanOverlay() {
-        handler.removeCallbacksAndMessages(null);
-        autoFinish = null;
-        if (mediaPlayer != null) {
-            try { mediaPlayer.stop(); } catch (Exception ignored) { }
-            try { mediaPlayer.release(); } catch (Exception ignored) { }
-            mediaPlayer = null;
-        }
-        if (toneGenerator != null) {
-            try { toneGenerator.release(); } catch (Exception ignored) { }
-            toneGenerator = null;
-        }
-        if (windowManager != null && overlayView != null) {
-            try { windowManager.removeView(overlayView); } catch (Exception ignored) { }
-            overlayView = null;
-        }
-        lepasAudioFocus();
     }
 
     private void tutupOverlayDanService() {
-        bersihkanMediaDanOverlay();
+        if (windowManager != null && overlayView != null) {
+            try { windowManager.removeView(overlayView); } catch (Exception ignored) { }
+        }
+        overlayView = null;
         stopForeground(true);
         stopSelf();
     }
 
     private void mainkanDanTutupOtomatis(String slot) {
         SharedPreferences prefs = getSharedPreferences("pengingat_shalat", MODE_PRIVATE);
-        String kategoriSlot = "subuh".equals(slot) ? "subuh" : "lainnya";
-        String audioPath = prefs.getString("audio_path_" + slot, prefs.getString("audio_path_" + kategoriSlot, null));
+        String audioPath = prefs.getString("audio_path_" + slot, null);
         float vol = Math.max(0, Math.min(100, prefs.getInt("volume", 80))) / 100f;
 
         if (audioPath != null) {
@@ -247,72 +168,56 @@ public class AlarmOverlayService extends Service {
             if (f.exists()) {
                 try {
                     mediaPlayer = new MediaPlayer();
-                    mediaPlayer.setAudioAttributes(buatAudioAttributes());
                     mediaPlayer.setDataSource(audioPath);
+                    mediaPlayer.setAudioStreamType(AudioManager.STREAM_NOTIFICATION);
                     mediaPlayer.setVolume(vol, vol);
                     mediaPlayer.setOnCompletionListener(mp -> tutupOverlayDanService());
                     mediaPlayer.prepare();
                     mediaPlayer.start();
                     return;
-                } catch (Exception ignored) {
-                    if (mediaPlayer != null) {
-                        try { mediaPlayer.release(); } catch (Exception e) { }
-                        mediaPlayer = null;
-                    }
-                }
+                } catch (Exception ignored) { }
             }
         }
 
-        String defaultKey = "subuh".equals(slot) ? "nada_subuh" : "nada_lainnya";
-        String defaultVal = "subuh".equals(slot) ? "adzan_fajr" : "adzan_biasa";
-        String nada = prefs.getString("nada_" + slot, prefs.getString(defaultKey, defaultVal));
+        String nada = prefs.getString("nada_" + slot, "bawaan");
         if ("adzan_biasa".equals(nada) || "adzan_fajr".equals(nada)) {
             String namaAset = "adzan_fajr".equals(nada) ? "adzan_fajr.mp3" : "adzan_biasa.mp3";
             try {
                 AssetFileDescriptor afd = getAssets().openFd(namaAset);
                 mediaPlayer = new MediaPlayer();
-                mediaPlayer.setAudioAttributes(buatAudioAttributes());
                 mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
                 afd.close();
+                mediaPlayer.setAudioStreamType(AudioManager.STREAM_NOTIFICATION);
                 mediaPlayer.setVolume(vol, vol);
                 mediaPlayer.setOnCompletionListener(mp -> tutupOverlayDanService());
                 mediaPlayer.prepare();
                 mediaPlayer.start();
                 return;
-            } catch (Exception ignored) {
-                if (mediaPlayer != null) {
-                    try { mediaPlayer.release(); } catch (Exception e) { }
-                    mediaPlayer = null;
-                }
-            }
+            } catch (Exception ignored) { }
         }
 
-        try {
-            int volume = (int) (vol * ToneGenerator.MAX_VOLUME);
-            toneGenerator = new ToneGenerator(AudioManager.STREAM_ALARM, volume);
-            int durasi = 400;
-            int[] jeda = {0, 600, 1200};
-            for (int t : jeda) {
-                handler.postDelayed(() -> {
-                    try {
-                        if (toneGenerator != null) {
-                            toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, durasi);
-                        }
-                    } catch (Exception ignored) { }
-                }, t);
-            }
-            autoFinish = this::tutupOverlayDanService;
-            handler.postDelayed(autoFinish, jeda[jeda.length - 1] + durasi + 400);
-        } catch (Exception e) {
-            autoFinish = this::tutupOverlayDanService;
-            handler.postDelayed(autoFinish, 3000);
+        int volume = (int) (vol * ToneGenerator.MAX_VOLUME);
+        toneGenerator = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, volume);
+        int durasi = 400;
+        int[] jeda = {0, 600, 1200};
+        for (int t : jeda) {
+            handler.postDelayed(() -> {
+                try { toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, durasi); } catch (Exception ignored) { }
+            }, t);
         }
+        autoFinish = this::tutupOverlayDanService;
+        handler.postDelayed(autoFinish, jeda[jeda.length - 1] + durasi + 400);
     }
 
     @Override
     public void onDestroy() {
-        bersihkanMediaDanOverlay();
         super.onDestroy();
+        if (mediaPlayer != null) { try { mediaPlayer.release(); } catch (Exception ignored) { } }
+        if (toneGenerator != null) { try { toneGenerator.release(); } catch (Exception ignored) { } }
+        if (autoFinish != null) handler.removeCallbacks(autoFinish);
+        if (windowManager != null && overlayView != null) {
+            try { windowManager.removeView(overlayView); } catch (Exception ignored) { }
+        }
     }
 
     @Override

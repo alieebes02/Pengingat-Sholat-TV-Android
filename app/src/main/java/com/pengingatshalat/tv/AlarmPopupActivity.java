@@ -55,7 +55,7 @@ public class AlarmPopupActivity extends Activity {
 
         String slot = getIntent().getStringExtra("slot");
         if (slot == null) slot = "lainnya";
-        String nama = PrayerTimes.namaDariKey(slot);
+        String nama = namaDariKey(slot);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#E60B1B2B"));
@@ -136,7 +136,11 @@ public class AlarmPopupActivity extends Activity {
     private void mintaAudioFocus() {
         if (audioManager == null) return;
         try {
-            AudioAttributes attrs = buatAudioAttributes();
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build();
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                         .setAudioAttributes(attrs)
@@ -167,14 +171,27 @@ public class AlarmPopupActivity extends Activity {
                 .build();
     }
 
+    private String namaDariKey(String key) {
+        switch (key) {
+            case "subuh": return "Subuh";
+            case "dzuhur": return "Dzuhur";
+            case "ashar": return "Ashar";
+            case "maghrib": return "Maghrib";
+            case "isya": return "Isya";
+            default: return "Shalat";
+        }
+    }
+
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
     private void mainkanDanTutupOtomatis(String slot) {
         SharedPreferences prefs = getSharedPreferences("pengingat_shalat", MODE_PRIVATE);
-        String kategoriSlot = "subuh".equals(slot) ? "subuh" : "lainnya";
-        String audioPath = prefs.getString("audio_path_" + slot, prefs.getString("audio_path_" + kategoriSlot, null));
+        String audioPath = prefs.getString("audio_path_" + slot, null);
+        if (audioPath == null && !"subuh".equals(slot)) {
+            audioPath = prefs.getString("audio_path_lainnya", null);
+        }
         float vol = Math.max(0, Math.min(100, prefs.getInt("volume", 80))) / 100f;
 
         if (audioPath != null) {
@@ -199,8 +216,7 @@ public class AlarmPopupActivity extends Activity {
         }
 
         String defaultKey = "subuh".equals(slot) ? "nada_subuh" : "nada_lainnya";
-        String defaultVal = "subuh".equals(slot) ? "adzan_fajr" : "adzan_biasa";
-        String nada = prefs.getString("nada_" + slot, prefs.getString(defaultKey, defaultVal));
+        String nada = prefs.getString("nada_" + slot, prefs.getString(defaultKey, "adzan_biasa"));
         if ("adzan_biasa".equals(nada) || "adzan_fajr".equals(nada)) {
             String namaAset = "adzan_fajr".equals(nada) ? "adzan_fajr.mp3" : "adzan_biasa.mp3";
             try {
@@ -247,14 +263,9 @@ public class AlarmPopupActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        handler.removeCallbacksAndMessages(null);
-        if (mediaPlayer != null) {
-            try { mediaPlayer.stop(); } catch (Exception ignored) { }
-            try { mediaPlayer.release(); } catch (Exception ignored) { }
-        }
-        if (toneGenerator != null) {
-            try { toneGenerator.release(); } catch (Exception ignored) { }
-        }
+        if (mediaPlayer != null) { try { mediaPlayer.release(); } catch (Exception ignored) { } }
+        if (toneGenerator != null) { try { toneGenerator.release(); } catch (Exception ignored) { } }
+        if (autoFinish != null) handler.removeCallbacks(autoFinish);
         lepasAudioFocus();
     }
 

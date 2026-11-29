@@ -43,6 +43,8 @@ public class AlarmScheduler {
 
             for (int i = 0; i < 5; i++) {
                 long t = waktu[i];
+                if (t <= System.currentTimeMillis()) continue;
+
                 String slot = PrayerTimes.KEYS[i];
                 int reqCode = (dayOffset * 10) + i;
 
@@ -54,11 +56,6 @@ public class AlarmScheduler {
                         intent,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
                 );
-
-                if (t <= System.currentTimeMillis()) {
-                    am.cancel(pi);
-                    continue;
-                }
 
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
