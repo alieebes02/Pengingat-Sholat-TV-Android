@@ -158,9 +158,14 @@ public class AlarmOverlayService extends Service {
         stopSelf();
     }
 
+    private String kategoriNada(String slot) {
+        return "subuh".equals(slot) ? "subuh" : "lainnya";
+    }
+
     private void mainkanDanTutupOtomatis(String slot) {
         SharedPreferences prefs = getSharedPreferences("pengingat_shalat", MODE_PRIVATE);
-        String audioPath = prefs.getString("audio_path_" + slot, null);
+        String kategori = kategoriNada(slot);
+        String audioPath = prefs.getString("audio_path_" + kategori, null);
         float vol = Math.max(0, Math.min(100, prefs.getInt("volume", 80))) / 100f;
 
         if (audioPath != null) {
@@ -179,7 +184,7 @@ public class AlarmOverlayService extends Service {
             }
         }
 
-        String nada = prefs.getString("nada_" + slot, "bawaan");
+        String nada = prefs.getString("nada_" + kategori, "bawaan");
         if ("adzan_biasa".equals(nada) || "adzan_fajr".equals(nada)) {
             String namaAset = "adzan_fajr".equals(nada) ? "adzan_fajr.mp3" : "adzan_biasa.mp3";
             try {

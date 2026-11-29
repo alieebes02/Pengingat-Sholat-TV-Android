@@ -25,6 +25,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int REQ_FILE_CHOOSER = 1002;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private long waktuBackTerakhir = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -144,8 +145,18 @@ public class MainActivity extends AppCompatActivity {
                 "(function(){ try{ return tutupMenuDariRemot(); }catch(e){ return 'exit'; } })()",
                 value -> {
                     if (value != null && value.contains("exit")) {
-                        if (webView.canGoBack()) webView.goBack();
-                        else MainActivity.this.finish();
+                        if (webView.canGoBack()) {
+                            webView.goBack();
+                            return;
+                        }
+                        long sekarang = System.currentTimeMillis();
+                        if (sekarang - waktuBackTerakhir < 2000) {
+                            MainActivity.this.finish();
+                        } else {
+                            waktuBackTerakhir = sekarang;
+                            android.widget.Toast.makeText(MainActivity.this,
+                                    "Tekan sekali lagi untuk keluar", android.widget.Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
         );
