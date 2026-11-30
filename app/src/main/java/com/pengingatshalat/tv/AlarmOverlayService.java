@@ -32,6 +32,7 @@ public class AlarmOverlayService extends Service {
     private FrameLayout overlayView;
     private MediaPlayer mediaPlayer;
     private ToneGenerator toneGenerator;
+    private android.os.PowerManager.WakeLock wakeLock;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable autoFinish;
 
@@ -40,10 +41,25 @@ public class AlarmOverlayService extends Service {
         String slot = intent != null ? intent.getStringExtra("slot") : null;
         if (slot == null) slot = "lainnya";
 
+        bangunkanLayar();
         mulaiForeground();
         tampilkanOverlay(slot);
         mainkanDanTutupOtomatis(slot);
         return START_NOT_STICKY;
+    }
+
+    private void bangunkanLayar() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) {
+                wakeLock = pm.newWakeLock(
+                        android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK
+                                | android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP
+                                | android.os.PowerManager.ON_AFTER_RELEASE,
+                        "PengingatShalatTV:AlarmWakeLock");
+                wakeLock.acquire(5 * 60 * 1000L);
+            }
+        } catch (Exception ignored) { }
     }
 
     private void mulaiForeground() {
@@ -222,6 +238,9 @@ public class AlarmOverlayService extends Service {
         if (autoFinish != null) handler.removeCallbacks(autoFinish);
         if (windowManager != null && overlayView != null) {
             try { windowManager.removeView(overlayView); } catch (Exception ignored) { }
+        }
+        if (wakeLock != null && wakeLock.isHeld()) {
+            try { wakeLock.release(); } catch (Exception ignored) { }
         }
     }
 
