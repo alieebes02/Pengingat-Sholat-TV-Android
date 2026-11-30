@@ -58,7 +58,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         try {
             PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITWATCH) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
                     if (!pm.isInteractive()) return true;
                 } else {
                     @SuppressWarnings("deprecation")
