@@ -3,8 +3,9 @@ package com.pengingatshalat.tv;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.media.AudioManager;
+import android.media.AudioAttributes;
 import android.media.MediaPlayer;
+import android.provider.Settings;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
@@ -19,6 +20,17 @@ public class JSBridge {
         this.context = context;
     }
 
+    private String normalisasiKategori(String slot) {
+        return "subuh".equals(slot) ? "subuh" : "lainnya";
+    }
+
+    private String validasiNada(String n) {
+        if ("adzan_fajr".equals(n) || "adzan_biasa".equals(n) || "custom".equals(n) || "bawaan".equals(n)) {
+            return n;
+        }
+        return "bawaan";
+    }
+
     @JavascriptInterface
     public void simpanLokasi(double lat, double lng) {
         SharedPreferences.Editor e = prefs().edit();
@@ -29,16 +41,13 @@ public class JSBridge {
 
     @JavascriptInterface
     public void simpanPengaturan(String metode, String nadaSubuh, String nadaLainnya, int volume) {
+        int volAman = Math.max(0, Math.min(100, volume));
         SharedPreferences.Editor e = prefs().edit();
-        e.putString("metode", metode);
-        e.putString("nada_subuh", normalisasiNada(nadaSubuh));
-        e.putString("nada_lainnya", normalisasiNada(nadaLainnya));
-        e.putInt("volume", volume);
+        e.putString("metode", metode != null ? metode : "kemenag");
+        e.putString("nada_subuh", validasiNada(nadaSubuh));
+        e.putString("nada_lainnya", validasiNada(nadaLainnya));
+        e.putInt("volume", volAman);
         e.apply();
-    }
-
-    private String normalisasiNada(String n) {
-        return "custom".equals(n) ? "bawaan" : n;
     }
 
     @JavascriptInterface
@@ -53,20 +62,23 @@ public class JSBridge {
                 tampilkanToast("Gagal: data audio kosong untuk " + slot);
                 return;
             }
+            String kategori = normalisasiKategori(slot);
             int comma = dataUrl.indexOf(',');
             String base64 = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
             byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
-            String ext = "audio";
+            String ext = "mp3";
             if (fileName != null && fileName.contains(".")) {
-                ext = fileName.substring(fileName.lastIndexOf('.') + 1);
+                String rawExt = fileName.substring(fileName.lastIndexOf('.') + 1).replaceAll("[^a-zA-Z0-9]", "");
+                if (!rawExt.isEmpty()) ext = rawExt;
             }
-            File out = new File(context.getFilesDir(), "adzan_" + slot + "." + ext);
-            FileOutputStream fos = new FileOutputStream(out);
-            fos.write(bytes);
-            fos.close();
+            File out = new File(context.getFilesDir(), "adzan_" + kategori + "." + ext);
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                fos.write(bytes);
+            }
             SharedPreferences.Editor e = prefs().edit();
-            e.putString("audio_path_" + slot, out.getAbsolutePath());
-            e.putString("audio_name_" + slot, fileName);
+            e.putString("audio_path_" + kategori, out.getAbsolutePath());
+            e.putString("audio_name_" + kategori, fileName != null ? fileName : out.getName());
+            e.putString("nada_" + kategori, "custom");
             e.apply();
             tampilkanToast("Audio tersimpan (" + bytes.length + " bytes): " + out.getName());
         } catch (Exception ex) {
@@ -83,22 +95,25 @@ public class JSBridge {
 
     @JavascriptInterface
     public void hapusAudioNative(String slot) {
-        String path = prefs().getString("audio_path_" + slot, null);
+        String kategori = normalisasiKategori(slot);
+        String path = prefs().getString("audio_path_" + kategori, null);
         if (path != null) {
-            new File(path).delete();
+            try { new File(path).delete(); } catch (Exception ignored) { }
         }
         SharedPreferences.Editor e = prefs().edit();
-        e.remove("audio_path_" + slot);
-        e.remove("audio_name_" + slot);
+        e.remove("audio_path_" + kategori);
+        e.remove("audio_name_" + kategori);
+        e.putString("nada_" + kategori, "bawaan");
         e.apply();
     }
 
     @JavascriptInterface
     public void mainkanTes(String slot) {
         hentikanTes();
-        String path = prefs().getString("audio_path_" + slot, null);
+        String kategori = normalisasiKategori(slot);
+        String path = prefs().getString("audio_path_" + kategori, null);
         if (path == null) {
-            tampilkanToast("Belum ada audio tersimpan untuk " + slot + " (coba unggah ulang)");
+            tampilkanToast("Belum ada audio tersimpan untuk " + kategori + " (coba unggah ulang)");
             return;
         }
         File f = new File(path);
@@ -106,10 +121,15 @@ public class JSBridge {
             tampilkanToast("File audio hilang dari penyimpanan: " + path);
             return;
         }
+        float vol = Math.max(0, Math.min(100, prefs().getInt("volume", 80))) / 100f;
         try {
             testPlayer = new MediaPlayer();
+            testPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
             testPlayer.setDataSource(path);
-            testPlayer.setAudioStreamType(AudioManager.STREAM_NOTIFICATION);
+            testPlayer.setVolume(vol, vol);
             testPlayer.setOnCompletionListener(mp -> {
                 mp.release();
                 if (testPlayer == mp) testPlayer = null;
@@ -132,11 +152,21 @@ public class JSBridge {
 
     @JavascriptInterface
     public void tesPopupAdzan(String slot) {
+        String targetSlot = slot != null ? slot : "subuh";
         try {
-            Intent intent = new Intent(context, AlarmPopupActivity.class);
-            intent.putExtra("slot", slot != null ? slot : "subuh");
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            context.startActivity(intent);
+            boolean bisaOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                    || Settings.canDrawOverlays(context);
+            if (bisaOverlay) {
+                Intent serviceIntent = new Intent(context, AlarmOverlayService.class);
+                serviceIntent.putExtra("slot", targetSlot);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(serviceIntent);
+                } else {
+                    context.startService(serviceIntent);
+                }
+            } else {
+                AlarmReceiver.bukaPopupActivityLangsung(context, targetSlot);
+            }
         } catch (Exception e) {
             Toast.makeText(context, "Gagal membuka popup: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }

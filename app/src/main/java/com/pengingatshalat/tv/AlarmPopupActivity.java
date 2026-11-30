@@ -53,8 +53,9 @@ public class AlarmPopupActivity extends Activity {
 
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
 
-        String slot = getIntent().getStringExtra("slot");
-        if (slot == null) slot = "lainnya";
+        String slot = getIntent() != null && getIntent().getStringExtra("slot") != null
+                ? getIntent().getStringExtra("slot")
+                : "lainnya";
         String nama = namaDariKey(slot);
 
         FrameLayout root = new FrameLayout(this);
@@ -182,19 +183,22 @@ public class AlarmPopupActivity extends Activity {
         }
     }
 
+    private String kategoriNada(String slot) {
+        return "subuh".equals(slot) ? "subuh" : "lainnya";
+    }
+
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
     private void mainkanDanTutupOtomatis(String slot) {
         SharedPreferences prefs = getSharedPreferences("pengingat_shalat", MODE_PRIVATE);
-        String audioPath = prefs.getString("audio_path_" + slot, null);
-        if (audioPath == null && !"subuh".equals(slot)) {
-            audioPath = prefs.getString("audio_path_lainnya", null);
-        }
+        String kategori = kategoriNada(slot);
+        String nada = prefs.getString("nada_" + kategori, "bawaan");
+        String audioPath = prefs.getString("audio_path_" + kategori, null);
         float vol = Math.max(0, Math.min(100, prefs.getInt("volume", 80))) / 100f;
 
-        if (audioPath != null) {
+        if ("custom".equals(nada) && audioPath != null) {
             File f = new File(audioPath);
             if (f.exists()) {
                 try {
@@ -215,8 +219,6 @@ public class AlarmPopupActivity extends Activity {
             }
         }
 
-        String defaultKey = "subuh".equals(slot) ? "nada_subuh" : "nada_lainnya";
-        String nada = prefs.getString("nada_" + slot, prefs.getString(defaultKey, "adzan_biasa"));
         if ("adzan_biasa".equals(nada) || "adzan_fajr".equals(nada)) {
             String namaAset = "adzan_fajr".equals(nada) ? "adzan_fajr.mp3" : "adzan_biasa.mp3";
             try {
@@ -262,11 +264,18 @@ public class AlarmPopupActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
-        if (mediaPlayer != null) { try { mediaPlayer.release(); } catch (Exception ignored) { } }
-        if (toneGenerator != null) { try { toneGenerator.release(); } catch (Exception ignored) { } }
-        if (autoFinish != null) handler.removeCallbacks(autoFinish);
+        handler.removeCallbacksAndMessages(null);
+        if (mediaPlayer != null) {
+            try { if (mediaPlayer.isPlaying()) mediaPlayer.stop(); } catch (Exception ignored) { }
+            try { mediaPlayer.release(); } catch (Exception ignored) { }
+            mediaPlayer = null;
+        }
+        if (toneGenerator != null) {
+            try { toneGenerator.release(); } catch (Exception ignored) { }
+            toneGenerator = null;
+        }
         lepasAudioFocus();
+        super.onDestroy();
     }
 
     @Override

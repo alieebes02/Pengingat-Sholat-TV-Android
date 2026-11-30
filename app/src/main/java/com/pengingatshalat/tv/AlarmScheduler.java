@@ -31,7 +31,7 @@ public class AlarmScheduler {
         if (am == null) return;
 
         Calendar now = Calendar.getInstance();
-        for (int dayOffset = 0; dayOffset <= 1; dayOffset++) {
+        for (int dayOffset = 0; dayOffset <= 3; dayOffset++) {
             Calendar c = (Calendar) now.clone();
             c.add(Calendar.DAY_OF_YEAR, dayOffset);
             long[] waktu = PrayerTimes.hitung(

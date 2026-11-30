@@ -16,22 +16,45 @@ public class AlarmReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        String slot = intent.getStringExtra("slot");
-        if (slot == null) slot = "lainnya";
+        String slot = intent != null && intent.getStringExtra("slot") != null
+                ? intent.getStringExtra("slot")
+                : "lainnya";
 
-        if (Settings.canDrawOverlays(context)) {
-            Intent serviceIntent = new Intent(context, AlarmOverlayService.class);
-            serviceIntent.putExtra("slot", slot);
-            if (Build.VERSION.SDK_INT >= 26) {
-                context.startForegroundService(serviceIntent);
-            } else {
-                context.startService(serviceIntent);
+        boolean bisaOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                || Settings.canDrawOverlays(context);
+
+        if (bisaOverlay) {
+            try {
+                Intent serviceIntent = new Intent(context, AlarmOverlayService.class);
+                serviceIntent.putExtra("slot", slot);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(serviceIntent);
+                } else {
+                    context.startService(serviceIntent);
+                }
+            } catch (Exception e) {
+                bukaPopupActivityLangsung(context, slot);
+                kirimNotifikasiFullScreen(context, slot);
             }
         } else {
-            tampilkanPopupPenuh(context, slot);
+            bukaPopupActivityLangsung(context, slot);
+            kirimNotifikasiFullScreen(context, slot);
         }
 
         AlarmScheduler.scheduleAll(context);
+    }
+
+    public static void bukaPopupActivityLangsung(Context context, String slot) {
+        try {
+            Intent popupIntent = new Intent(context, AlarmPopupActivity.class);
+            popupIntent.putExtra("slot", slot);
+            popupIntent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP
+            );
+            context.startActivity(popupIntent);
+        } catch (Exception ignored) { }
     }
 
     private String namaDariKey(String key) {
@@ -45,31 +68,43 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
     }
 
-    private void tampilkanPopupPenuh(Context context, String slot) {
+    private void kirimNotifikasiFullScreen(Context context, String slot) {
         Intent popupIntent = new Intent(context, AlarmPopupActivity.class);
         popupIntent.putExtra("slot", slot);
-        popupIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_HISTORY);
+        popupIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        int reqCode = 2000 + Math.abs(slot.hashCode() % 200);
         PendingIntent fullScreenPending = PendingIntent.getActivity(
-                context, 2000 + (slot.hashCode() & 0xFF), popupIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                context,
+                reqCode,
+                popupIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
 
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Pengingat Shalat",
-                    NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("Notifikasi waktu shalat");
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    CHANNEL_ID,
+                    "Pengingat Shalat",
+                    NotificationManager.IMPORTANCE_HIGH
+            );
+            channel.setDescription("Notifikasi layar penuh waktu shalat");
             nm.createNotificationChannel(channel);
         }
+
         String namaShalat = namaDariKey(slot);
         NotificationCompat.Builder b = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setContentTitle("Waktu " + namaShalat)
                 .setContentText("Saatnya menunaikan shalat " + namaShalat + ".")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setFullScreenIntent(fullScreenPending, true);
+
         try {
             nm.notify(1001, b.build());
         } catch (SecurityException ignored) { }
