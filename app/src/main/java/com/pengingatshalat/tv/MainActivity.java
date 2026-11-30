@@ -1,7 +1,6 @@
 package com.pengingatshalat.tv;
 
 import android.Manifest;
-import android.app.AlarmManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -18,10 +17,12 @@ import android.webkit.WebViewClient;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final int REQ_LOCATION = 1001;
+    private static final int REQ_RUNTIME_PERMS = 1001;
     private static final int REQ_FILE_CHOOSER = 1002;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -49,16 +50,19 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                mintaIzinLokasi();
                 boolean izinSudahAda =
                         ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_FINE_LOCATION)
+                                == PackageManager.PERMISSION_GRANTED
+                        || ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_COARSE_LOCATION)
                                 == PackageManager.PERMISSION_GRANTED;
                 callback.invoke(origin, izinSudahAda, false);
+                if (!izinSudahAda) {
+                    mintaIzinRuntimeDasar();
+                }
             }
 
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                mintaIzinPenyimpanan();
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
                 Intent intent = params.createIntent();
@@ -72,50 +76,46 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        mintaIzinLokasi();
-        mintaIzinPenyimpanan();
-        mintaIzinNotifikasiDanAlarm();
-        mintaIzinOverlay();
+        mintaIzinRuntimeDasar();
         webView.loadUrl("file:///android_asset/index.html");
         AlarmScheduler.scheduleAll(this);
     }
 
-    private void mintaIzinLokasi() {
+    private void mintaIzinRuntimeDasar() {
+        List<String> daftarIzin = new ArrayList<>();
+
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
-                    REQ_LOCATION);
+            daftarIzin.add(Manifest.permission.ACCESS_FINE_LOCATION);
         }
-    }
-
-    private void mintaIzinPenyimpanan() {
-        String izin = Build.VERSION.SDK_INT >= 33
-                ? Manifest.permission.READ_MEDIA_AUDIO
-                : Manifest.permission.READ_EXTERNAL_STORAGE;
-        if (ContextCompat.checkSelfPermission(this, izin) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{izin}, REQ_LOCATION);
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            daftarIzin.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         }
-    }
 
-    private void mintaIzinNotifikasiDanAlarm() {
         if (Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED) {
+                daftarIzin.add(Manifest.permission.READ_MEDIA_AUDIO);
+            }
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_LOCATION);
+                daftarIzin.add(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        } else {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                daftarIzin.add(Manifest.permission.READ_EXTERNAL_STORAGE);
             }
         }
-        if (Build.VERSION.SDK_INT >= 31) {
-            AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
-            if (am != null && !am.canScheduleExactAlarms()) {
-                try { startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)); }
-                catch (Exception ignored) { }
-            }
+
+        if (!daftarIzin.isEmpty()) {
+            ActivityCompat.requestPermissions(this, daftarIzin.toArray(new String[0]), REQ_RUNTIME_PERMS);
         }
     }
 
-    private void mintaIzinOverlay() {
-        if (!Settings.canDrawOverlays(this)) {
+    public void bukaPengaturanOverlayDariUi() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
             try {
                 Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:" + getPackageName()));
@@ -129,14 +129,24 @@ public class MainActivity extends AppCompatActivity {
         if (requestCode == REQ_FILE_CHOOSER) {
             if (filePathCallback == null) return;
             Uri[] hasil = null;
-            if (resultCode == RESULT_OK && data != null && data.getDataString() != null) {
-                hasil = new Uri[]{Uri.parse(data.getDataString())};
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getData() != null) {
+                    hasil = new Uri[]{data.getData()};
+                } else if (data.getDataString() != null) {
+                    hasil = new Uri[]{Uri.parse(data.getDataString())};
+                }
             }
             filePathCallback.onReceiveValue(hasil);
             filePathCallback = null;
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AlarmScheduler.scheduleAll(this);
     }
 
     @Override
