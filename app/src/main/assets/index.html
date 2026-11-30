@@ -78,11 +78,66 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
 .settings-header{display:flex;justify-content:space-between;align-items:center;gap:2vw;}
 .settings-header h2{margin:0;font-family:Georgia,serif;font-size:1.8vw;color:var(--accent);display:flex;align-items:center;gap:0.6vw;}
 @media (max-width:700px){
-  .topbar .date{font-size:3.2vw;}.topbar .date-hijri{font-size:2.6vw;}.topbar .clock{font-size:5vw;}.topbar .clock .sec{font-size:3.5vw;}.adzan-badge{font-size:2.3vw;}
-  .hero .name{font-size:8vw;}.hero .countdown{font-size:11vw;}.hero .label{font-size:3vw;}.loc-pill,.method-pill{font-size:2.8vw;}
-  .row{flex-wrap:wrap;}.pcard{min-width:26vw;}.pcard .pname{font-size:3vw;}.pcard .ptime{font-size:4.5vw;}
-  button,select{font-size:3vw;}.status{font-size:2.8vw;}.gear-btn{left:5vw;bottom:9vh;width:13vw;height:13vw;font-size:5.5vw;}.settings-header h2{font-size:5vw;}
-  .hadits-badge{font-size:2.4vw;}.hadits-marquee{font-size:2.6vw;}
+  html,body{height:auto;min-height:100dvh;}
+  body{
+    overflow-y:auto;overflow-x:hidden;
+    padding:calc(2vh + env(safe-area-inset-top,0px)) 4.5vw calc(13vh + env(safe-area-inset-bottom,0px));
+    gap:1.6vh;justify-content:flex-start;
+  }
+  .frame-border{top:0.8vh;left:2vw;right:2vw;bottom:5.2vh;}
+  .frame-corner{width:28px;height:28px;min-width:28px;min-height:28px;}
+  .frame-corner.tl{top:0.6vh;left:1.6vw;}
+  .frame-corner.tr{top:0.6vh;right:1.6vw;}
+  .frame-corner.br{bottom:5vh;right:1.6vw;}
+  .frame-corner.bl{bottom:5vh;left:1.6vw;}
+  .topbar{align-items:flex-start;gap:2vw;padding-top:0.4vh;}
+  .topbar .date{font-size:3.6vw;line-height:1.25;}
+  .topbar .date-hijri{font-size:2.9vw;margin-top:0.3vh;}
+  .topbar .clock{font-size:5.6vw;}
+  .topbar .clock .sec{font-size:3.8vw;}
+  .adzan-badge{font-size:2.5vw;padding:0.4vh 2.2vw;}
+  .hero{flex:0 0 auto;margin:0.8vh 0 0.4vh;gap:0.8vh;}
+  .hero .label{font-size:3vw;}
+  .hero .name{font-size:9vw;}
+  .hero .countdown{font-size:12vw;}
+  .progress-wrap{width:64vw;height:6px;margin:0.6vh 0 0.8vh;}
+  .meta-pills{gap:0.9vh;width:100%;}
+  .loc-pill,.method-pill{font-size:3vw;padding:0.65vh 3.4vw;max-width:88vw;text-align:center;line-height:1.35;}
+  #prayerRow{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:2.4vw;width:100%;margin-top:0.8vh;
+  }
+  #prayerRow .pcard{min-width:0;width:100%;padding:1.8vh 1.5vw 1.5vh;border-radius:6px 6px 14px 14px;}
+  #prayerRow .pcard.active{transform:translateY(-3px);}
+  #prayerRow .pcard .pname{font-size:3.2vw;}
+  #prayerRow .pcard .ptime{font-size:4.6vw;}
+  .next-tag{font-size:2.2vw;padding:0.25vh 2vw;margin-top:0.5vh;}
+  #infoIslami{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:2vw;width:100%;margin-top:0.6vh;
+  }
+  #infoIslami .pcard{min-width:0;width:100%;padding:1.5vh 1.2vw 1.3vh;gap:0.35vh;}
+  #infoIslami .pcard .pname{font-size:3vw;}
+  #infoIslami .pcard > div:nth-child(2){font-size:2.4vw !important;line-height:1.25;}
+  #infoIslami .pcard .ptime{font-size:3vw !important;}
+  #statusMsg{
+    font-size:2.5vw !important;
+    padding-left:14vw;padding-right:2vw;
+    margin-top:0.6vh;line-height:1.35;text-align:center;
+  }
+  .gear-btn{
+    left:3.6vw;bottom:calc(6.2vh + env(safe-area-inset-bottom,0px));
+    width:46px;height:46px;min-width:46px;min-height:46px;
+    font-size:21px;box-shadow:0 4px 14px rgba(0,0,0,0.45);
+  }
+  .hadits-ticker{height:4.6vh;min-height:30px;}
+  .hadits-badge{font-size:2.5vw;padding:0 2.6vw;letter-spacing:0.03em;}
+  .hadits-marquee{font-size:2.8vw;}
+  .settings-overlay{padding:2.5vh 3vw;}
+  .settings-panel{padding:2.4vh 4vw;width:94vw;max-height:86dvh;gap:1.6vh;}
+  .settings-header h2{font-size:4.8vw;}
+  button,select{font-size:3.3vw;padding:1.2vh 3vw;}
+  .status{font-size:3vw;}
 }
 </style>
 </head>
