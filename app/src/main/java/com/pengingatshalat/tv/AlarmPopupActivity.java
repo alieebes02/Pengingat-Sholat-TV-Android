@@ -16,7 +16,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -130,11 +132,11 @@ public class AlarmPopupActivity extends Activity {
 
         btnTutup.requestFocus();
 
-        mintaAudioFocus();
+        mintaAudioFocusDanJedaMedia();
         mainkanDanTutupOtomatis(slot);
     }
 
-    private void mintaAudioFocus() {
+    private void mintaAudioFocusDanJedaMedia() {
         if (audioManager == null) return;
         try {
             AudioAttributes attrs = new AudioAttributes.Builder()
@@ -145,12 +147,26 @@ public class AlarmPopupActivity extends Activity {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                         .setAudioAttributes(attrs)
-                        .setWillPauseWhenDucked(true)
+                        .setAcceptsDelayedFocusGain(false)
+                        .setWillPauseWhenDucked(false)
                         .build();
                 audioManager.requestAudioFocus(audioFocusRequest);
             } else {
                 audioManager.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
             }
+        } catch (Exception ignored) { }
+
+        kirimPerintahMedia(KeyEvent.KEYCODE_MEDIA_PAUSE);
+    }
+
+    private void kirimPerintahMedia(int keyCode) {
+        if (audioManager == null) return;
+        try {
+            long eventTime = SystemClock.uptimeMillis();
+            KeyEvent downEvent = new KeyEvent(eventTime, eventTime, KeyEvent.ACTION_DOWN, keyCode, 0);
+            KeyEvent upEvent = new KeyEvent(eventTime, eventTime, KeyEvent.ACTION_UP, keyCode, 0);
+            audioManager.dispatchMediaKeyEvent(downEvent);
+            audioManager.dispatchMediaKeyEvent(upEvent);
         } catch (Exception ignored) { }
     }
 

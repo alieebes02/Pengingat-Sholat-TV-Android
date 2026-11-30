@@ -3,6 +3,7 @@ package com.pengingatshalat.tv;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.AssetFileDescriptor;
@@ -11,6 +12,7 @@ import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.ToneGenerator;
@@ -37,6 +39,8 @@ public class AlarmOverlayService extends Service {
     private FrameLayout overlayView;
     private MediaPlayer mediaPlayer;
     private ToneGenerator toneGenerator;
+    private AudioManager audioManager;
+    private AudioFocusRequest audioFocusRequest;
     private PowerManager.WakeLock wakeLock;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable autoFinish;
@@ -45,12 +49,15 @@ public class AlarmOverlayService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         sedangMenutup = false;
+        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+
         String slot = intent != null && intent.getStringExtra("slot") != null
                 ? intent.getStringExtra("slot")
                 : "lainnya";
 
         mulaiForeground();
         bangunkanLayar();
+        mintaAudioFocusDanJedaMedia();
 
         boolean overlayBerhasil = tampilkanOverlay(slot);
         if (!overlayBerhasil) {
@@ -59,6 +66,51 @@ public class AlarmOverlayService extends Service {
 
         mainkanDanTutupOtomatis(slot);
         return START_NOT_STICKY;
+    }
+
+    private void mintaAudioFocusDanJedaMedia() {
+        if (audioManager == null) return;
+        try {
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                        .setAudioAttributes(attrs)
+                        .setAcceptsDelayedFocusGain(false)
+                        .setWillPauseWhenDucked(false)
+                        .build();
+                audioManager.requestAudioFocus(audioFocusRequest);
+            } else {
+                audioManager.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+            }
+        } catch (Exception ignored) { }
+
+        kirimPerintahMedia(KeyEvent.KEYCODE_MEDIA_PAUSE);
+    }
+
+    private void kirimPerintahMedia(int keyCode) {
+        if (audioManager == null) return;
+        try {
+            long eventTime = android.os.SystemClock.uptimeMillis();
+            KeyEvent downEvent = new KeyEvent(eventTime, eventTime, KeyEvent.ACTION_DOWN, keyCode, 0);
+            KeyEvent upEvent = new KeyEvent(eventTime, eventTime, KeyEvent.ACTION_UP, keyCode, 0);
+            audioManager.dispatchMediaKeyEvent(downEvent);
+            audioManager.dispatchMediaKeyEvent(upEvent);
+        } catch (Exception ignored) { }
+    }
+
+    private void lepasAudioFocus() {
+        if (audioManager == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+                audioManager.abandonAudioFocusRequest(audioFocusRequest);
+            } else {
+                audioManager.abandonAudioFocus(null);
+            }
+        } catch (Exception ignored) { }
     }
 
     private void bangunkanLayar() {
@@ -254,6 +306,7 @@ public class AlarmOverlayService extends Service {
         }
 
         bersihkanOverlaySaja();
+        lepasAudioFocus();
 
         try {
             stopForeground(true);
@@ -358,6 +411,7 @@ public class AlarmOverlayService extends Service {
             toneGenerator = null;
         }
         bersihkanOverlaySaja();
+        lepasAudioFocus();
         if (wakeLock != null && wakeLock.isHeld()) {
             try { wakeLock.release(); } catch (Exception ignored) { }
         }
