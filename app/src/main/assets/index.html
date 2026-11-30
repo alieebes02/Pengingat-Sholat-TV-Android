@@ -105,7 +105,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
   .loc-pill,.method-pill{font-size:3vw;padding:0.65vh 3.4vw;max-width:88vw;text-align:center;line-height:1.35;}
   #prayerRow{
     display:flex;flex-wrap:wrap;justify-content:center;
-    gap:2.4vw;width:100%;margin-top:0.8vh;
+    column-gap:2.4vw;row-gap:2.6vh;width:100%;margin-top:1vh;
   }
   #prayerRow .pcard{
     flex:0 0 calc((100% - 4.8vw) / 3);
@@ -118,7 +118,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
   .next-tag{font-size:2.2vw;padding:0.25vh 2vw;margin-top:0.5vh;}
   #infoIslami{
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:2vw;width:100%;margin-top:3.4vh;
+    gap:2vw;width:100%;margin-top:4.8vh;
   }
   #infoIslami .pcard{min-width:0;width:100%;padding:1.5vh 1.2vw 1.3vh;gap:0.35vh;}
   #infoIslami .pcard .pname{font-size:3vw;}
@@ -130,10 +130,11 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
     margin-top:0.6vh;line-height:1.35;text-align:center;
   }
   .gear-btn{
-    left:3.6vw;bottom:calc(6.2vh + env(safe-area-inset-bottom,0px));
-    width:46px;height:46px;min-width:46px;min-height:46px;
-    font-size:21px;box-shadow:0 4px 14px rgba(0,0,0,0.45);
+    left:4.6vw;bottom:calc(7.6vh + env(safe-area-inset-bottom,0px));
+    width:42px;height:42px;min-width:42px;min-height:42px;
+    font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,0.45);
   }
+  .gear-btn:focus{transform:scale(1.04);}
   .hadits-ticker{height:4.6vh;min-height:30px;}
   .hadits-badge{font-size:2.5vw;padding:0 2.6vw;letter-spacing:0.03em;}
   .hadits-marquee{font-size:2.8vw;}
