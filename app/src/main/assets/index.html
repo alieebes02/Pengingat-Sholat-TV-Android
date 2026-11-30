@@ -104,17 +104,21 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
   .meta-pills{gap:0.9vh;width:100%;}
   .loc-pill,.method-pill{font-size:3vw;padding:0.65vh 3.4vw;max-width:88vw;text-align:center;line-height:1.35;}
   #prayerRow{
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    display:flex;flex-wrap:wrap;justify-content:center;
     gap:2.4vw;width:100%;margin-top:0.8vh;
   }
-  #prayerRow .pcard{min-width:0;width:100%;padding:1.8vh 1.5vw 1.5vh;border-radius:6px 6px 14px 14px;}
+  #prayerRow .pcard{
+    flex:0 0 calc((100% - 4.8vw) / 3);
+    max-width:calc((100% - 4.8vw) / 3);
+    min-width:0;padding:1.8vh 1.5vw 1.5vh;border-radius:6px 6px 14px 14px;
+  }
   #prayerRow .pcard.active{transform:translateY(-3px);}
   #prayerRow .pcard .pname{font-size:3.2vw;}
   #prayerRow .pcard .ptime{font-size:4.6vw;}
   .next-tag{font-size:2.2vw;padding:0.25vh 2vw;margin-top:0.5vh;}
   #infoIslami{
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:2vw;width:100%;margin-top:0.6vh;
+    gap:2vw;width:100%;margin-top:3.4vh;
   }
   #infoIslami .pcard{min-width:0;width:100%;padding:1.5vh 1.2vw 1.3vh;gap:0.35vh;}
   #infoIslami .pcard .pname{font-size:3vw;}
