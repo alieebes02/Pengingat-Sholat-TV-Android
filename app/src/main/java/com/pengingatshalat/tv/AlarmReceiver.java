@@ -1,5 +1,6 @@
 package com.pengingatshalat.tv;
 
+import android.app.KeyguardManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -7,6 +8,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.PowerManager;
 import android.provider.Settings;
 import androidx.core.app.NotificationCompat;
 
@@ -20,10 +22,13 @@ public class AlarmReceiver extends BroadcastReceiver {
                 ? intent.getStringExtra("slot")
                 : "lainnya";
 
+        kirimNotifikasiFullScreen(context, slot);
+
         boolean bisaOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M
                 || Settings.canDrawOverlays(context);
+        boolean layarTerkunci = isLayarTerkunciAtauMati(context);
 
-        if (bisaOverlay) {
+        if (bisaOverlay && !layarTerkunci) {
             try {
                 Intent serviceIntent = new Intent(context, AlarmOverlayService.class);
                 serviceIntent.putExtra("slot", slot);
@@ -34,14 +39,36 @@ public class AlarmReceiver extends BroadcastReceiver {
                 }
             } catch (Exception e) {
                 bukaPopupActivityLangsung(context, slot);
-                kirimNotifikasiFullScreen(context, slot);
             }
         } else {
             bukaPopupActivityLangsung(context, slot);
-            kirimNotifikasiFullScreen(context, slot);
         }
 
         AlarmScheduler.scheduleAll(context);
+    }
+
+    private boolean isLayarTerkunciAtauMati(Context context) {
+        try {
+            KeyguardManager km = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+            if (km != null && km.isKeyguardLocked()) {
+                return true;
+            }
+        } catch (Exception ignored) { }
+
+        try {
+            PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITWATCH) {
+                    if (!pm.isInteractive()) return true;
+                } else {
+                    @SuppressWarnings("deprecation")
+                    boolean screenOn = pm.isScreenOn();
+                    if (!screenOn) return true;
+                }
+            }
+        } catch (Exception ignored) { }
+
+        return false;
     }
 
     public static void bukaPopupActivityLangsung(Context context, String slot) {
@@ -91,6 +118,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                     NotificationManager.IMPORTANCE_HIGH
             );
             channel.setDescription("Notifikasi layar penuh waktu shalat");
+            channel.setBypassDnd(true);
             nm.createNotificationChannel(channel);
         }
 

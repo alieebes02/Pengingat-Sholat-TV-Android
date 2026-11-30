@@ -21,6 +21,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.WindowManager;
@@ -61,11 +62,29 @@ public class AlarmOverlayService extends Service {
 
         boolean overlayBerhasil = tampilkanOverlay(slot);
         if (!overlayBerhasil) {
+            tutupOverlayDanServiceTanpaPopup();
             AlarmReceiver.bukaPopupActivityLangsung(this, slot);
+            return START_NOT_STICKY;
         }
 
         mainkanDanTutupOtomatis(slot);
         return START_NOT_STICKY;
+    }
+
+    private void tutupOverlayDanServiceTanpaPopup() {
+        sedangMenutup = true;
+        if (autoFinish != null) {
+            handler.removeCallbacks(autoFinish);
+            autoFinish = null;
+        }
+        handler.removeCallbacksAndMessages(null);
+        lepasMediaDanAudio();
+        bersihkanOverlaySaja();
+        lepasAudioFocus();
+        try {
+            stopForeground(true);
+        } catch (Exception ignored) { }
+        stopSelf();
     }
 
     private void mintaAudioFocusDanJedaMedia() {
@@ -94,7 +113,7 @@ public class AlarmOverlayService extends Service {
     private void kirimPerintahMedia(int keyCode) {
         if (audioManager == null) return;
         try {
-            long eventTime = android.os.SystemClock.uptimeMillis();
+            long eventTime = SystemClock.uptimeMillis();
             KeyEvent downEvent = new KeyEvent(eventTime, eventTime, KeyEvent.ACTION_DOWN, keyCode, 0);
             KeyEvent upEvent = new KeyEvent(eventTime, eventTime, KeyEvent.ACTION_UP, keyCode, 0);
             audioManager.dispatchMediaKeyEvent(downEvent);
@@ -285,6 +304,18 @@ public class AlarmOverlayService extends Service {
         overlayView = null;
     }
 
+    private void lepasMediaDanAudio() {
+        if (mediaPlayer != null) {
+            try { if (mediaPlayer.isPlaying()) mediaPlayer.stop(); } catch (Exception ignored) { }
+            try { mediaPlayer.release(); } catch (Exception ignored) { }
+            mediaPlayer = null;
+        }
+        if (toneGenerator != null) {
+            try { toneGenerator.release(); } catch (Exception ignored) { }
+            toneGenerator = null;
+        }
+    }
+
     private void tutupOverlayDanService() {
         if (sedangMenutup) return;
         sedangMenutup = true;
@@ -295,16 +326,7 @@ public class AlarmOverlayService extends Service {
         }
         handler.removeCallbacksAndMessages(null);
 
-        if (mediaPlayer != null) {
-            try { if (mediaPlayer.isPlaying()) mediaPlayer.stop(); } catch (Exception ignored) { }
-            try { mediaPlayer.release(); } catch (Exception ignored) { }
-            mediaPlayer = null;
-        }
-        if (toneGenerator != null) {
-            try { toneGenerator.release(); } catch (Exception ignored) { }
-            toneGenerator = null;
-        }
-
+        lepasMediaDanAudio();
         bersihkanOverlaySaja();
         lepasAudioFocus();
 
@@ -401,15 +423,7 @@ public class AlarmOverlayService extends Service {
     public void onDestroy() {
         sedangMenutup = true;
         handler.removeCallbacksAndMessages(null);
-        if (mediaPlayer != null) {
-            try { if (mediaPlayer.isPlaying()) mediaPlayer.stop(); } catch (Exception ignored) { }
-            try { mediaPlayer.release(); } catch (Exception ignored) { }
-            mediaPlayer = null;
-        }
-        if (toneGenerator != null) {
-            try { toneGenerator.release(); } catch (Exception ignored) { }
-            toneGenerator = null;
-        }
+        lepasMediaDanAudio();
         bersihkanOverlaySaja();
         lepasAudioFocus();
         if (wakeLock != null && wakeLock.isHeld()) {
