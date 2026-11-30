@@ -379,7 +379,7 @@ function updateCountdown(){
   if(fill&&prevDate&&nextDate){const total=Math.max(1,nextDate-prevDate),sudah=Math.max(0,Math.min(total,now-prevDate));fill.style.width=((sudah/total)*100).toFixed(1)+'%';}
   document.querySelectorAll('.pcard').forEach(c=>c.classList.remove('active'));
   const el=document.getElementById('card-'+next.key);if(el)el.classList.add('active');
-  if(diff<1000&&lastNotified!==next.key+now.toDateString()){lastNotified=next.key+now.toDateString();mainkan(next.key==='subuh'?'subuh':'lainnya');}
+  if(diff<1000&&lastNotified!==next.key+now.toDateString()){lastNotified=next.key+now.toDateString();if(typeof Native==='undefined'){mainkan(next.key==='subuh'?'subuh':'lainnya');}}
 }
 setInterval(updateCountdown,1000);
 function rapikanTeksLokasi(teks){if(!teks)return teks;return teks.replace(/,\s*Jawa,\s*Indonesia/i,', Pekalongan, Jawa Tengah').replace(/,\s*Jawa Tengah,\s*Indonesia/i,', Jawa Tengah').replace(/,\s*Indonesia$/i,'').replace(/,\s*Jawa,/i,', Jawa Tengah,');}
