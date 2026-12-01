@@ -40,13 +40,14 @@ body{
 .frame-corner.tr{top:1.3vh;right:1.3vw;transform:rotate(90deg);}
 .frame-corner.br{bottom:6.4vh;right:1.3vw;transform:rotate(180deg);}
 .frame-corner.bl{bottom:6.4vh;left:1.3vw;transform:rotate(270deg);}
-.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0.55vh;margin-top:0.4vh;padding-bottom:0;}
+.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0.5vh;margin-top:-3.4vh;padding-bottom:0;}
 .hero .label{color:var(--muted);font-size:1.25vw;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;}
 .hero .name{font-family:Georgia,serif;font-weight:600;font-size:clamp(24px,4.2vw,6vh);color:var(--accent);line-height:1.05;}
 .hero .countdown{font-weight:800;font-size:clamp(30px,5.4vw,8.2vh);letter-spacing:0.04em;font-variant-numeric:tabular-nums;line-height:1.05;}
 .progress-wrap{width:min(34vw,440px);height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;margin:0.25vh 0;position:relative;}
 .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent-soft),var(--accent));border-radius:999px;box-shadow:0 0 12px var(--accent);transition:width 0.8s linear;}
 .meta-pills{display:flex;flex-direction:column;gap:0.7vh;justify-content:center;align-items:center;margin-top:0.35vh;}
+.method-row{display:flex;justify-content:center;align-items:center;margin-top:0.6vh;margin-bottom:0.2vh;}
 .loc-pill{background:rgba(20,47,67,0.85);border:1px solid rgba(255,255,255,0.14);color:var(--text);font-size:1.1vw;font-weight:600;padding:0.35vh 1.1vw;border-radius:999px;letter-spacing:0.02em;}
 .method-pill{background:rgba(217,164,65,0.16);border:1.5px solid var(--accent);color:var(--accent);font-size:1.05vw;font-weight:800;padding:0.35vh 1.1vw;border-radius:999px;letter-spacing:0.03em;box-shadow:0 0 14px rgba(217,164,65,0.18);}
 .row{display:flex;gap:1.4vw;justify-content:center;margin-top:0.8vh;}
@@ -103,6 +104,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
   .hero .countdown{font-size:12vw;}
   .progress-wrap{width:64vw;height:6px;margin:0.4vh 0 0.25vh;}
   .meta-pills{flex-direction:column;gap:1.65vh;width:100%;margin-top:0.2vh;}
+  .method-row{width:100%;margin-top:0.2vh;margin-bottom:0.2vh;}
   .loc-pill,.method-pill{font-size:3vw;padding:0.45vh 3.2vw;margin:0;max-width:88vw;text-align:center;line-height:1.25;}
   #prayerRow{
     display:flex;flex-wrap:wrap;justify-content:center;
@@ -183,8 +185,11 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
     <div class="progress-wrap" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
     <div class="meta-pills">
       <div class="loc-pill" id="locInfo">📍 Lokasi belum aktif</div>
-      <div class="method-pill" id="labelMetode">🧭 Metode: Kemenag RI</div>
     </div>
+  </div>
+
+  <div class="method-row">
+    <div class="method-pill" id="labelMetode">🧭 Metode: Kemenag RI</div>
   </div>
 
   <div class="row" id="prayerRow"></div>
