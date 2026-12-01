@@ -14,8 +14,8 @@ body{
   margin:0;background-color:var(--bg);
   background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%),repeating-linear-gradient(45deg,transparent 0 38px,var(--pattern-line) 38px 40px,transparent 40px 78px),repeating-linear-gradient(-45deg,transparent 0 38px,var(--pattern-line) 38px 40px,transparent 40px 78px);
   color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  padding:4.5vh 5vw;padding-top:calc(2.4vh + env(safe-area-inset-top,0px));padding-bottom:calc(7.4vh + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column;justify-content:flex-start;min-height:100%;gap:0.65vh;overflow:hidden;
+  padding:2.2vh 5vw;padding-top:calc(2.2vh + env(safe-area-inset-top,0px));padding-bottom:calc(6.4vh + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;justify-content:space-between;height:100vh;min-height:100%;gap:0.7vh;overflow:hidden;
 }
 .topbar{display:flex;justify-content:space-between;align-items:flex-start;color:var(--muted);font-size:1.3vw;}
 .topbar .date{font-size:1.45vw;font-weight:600;color:var(--text);letter-spacing:0.01em;}
@@ -40,17 +40,17 @@ body{
 .frame-corner.tr{top:1.3vh;right:1.3vw;transform:rotate(90deg);}
 .frame-corner.br{bottom:6vh;right:1.3vw;transform:rotate(180deg);}
 .frame-corner.bl{bottom:6vh;left:1.3vw;transform:rotate(270deg);}
-.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:0.45vh;margin-top:-0.6vh;padding-bottom:0;}
-.hero .label{color:var(--muted);font-size:1.3vw;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;}
-.hero .name{font-family:Georgia,serif;font-weight:600;font-size:clamp(28px,4.8vw,7.2vh);color:var(--accent);line-height:1.05;}
-.hero .countdown{font-weight:800;font-size:clamp(34px,6.4vw,9.8vh);letter-spacing:0.04em;font-variant-numeric:tabular-nums;line-height:1.05;}
-.progress-wrap{width:min(34vw,440px);height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;margin:0.3vh 0 0.2vh;position:relative;}
+.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0.35vh;margin-top:0;padding-bottom:0;}
+.hero .label{color:var(--muted);font-size:1.25vw;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;}
+.hero .name{font-family:Georgia,serif;font-weight:600;font-size:clamp(24px,4.2vw,6vh);color:var(--accent);line-height:1.05;}
+.hero .countdown{font-weight:800;font-size:clamp(30px,5.4vw,8.2vh);letter-spacing:0.04em;font-variant-numeric:tabular-nums;line-height:1.05;}
+.progress-wrap{width:min(34vw,440px);height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;margin:0.2vh 0;position:relative;}
 .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent-soft),var(--accent));border-radius:999px;box-shadow:0 0 12px var(--accent);transition:width 0.8s linear;}
-.meta-pills{display:flex;flex-direction:column;gap:0.7vh;justify-content:center;align-items:center;margin-top:0.25vh;}
-.loc-pill{background:rgba(20,47,67,0.85);border:1px solid rgba(255,255,255,0.14);color:var(--text);font-size:1.15vw;font-weight:600;padding:0.45vh 1.2vw;border-radius:999px;letter-spacing:0.02em;}
-.method-pill{background:rgba(217,164,65,0.16);border:1.5px solid var(--accent);color:var(--accent);font-size:1.1vw;font-weight:800;padding:0.45vh 1.2vw;border-radius:999px;letter-spacing:0.03em;box-shadow:0 0 14px rgba(217,164,65,0.18);}
-.row{display:flex;gap:1.4vw;justify-content:center;margin-top:0.2vh;}
-.pcard{position:relative;background:var(--card);border-radius:4px 4px 18px 18px;padding:2.2vh 1.6vw 1.8vh;min-width:12.2vw;text-align:center;border:2px solid transparent;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;}
+.meta-pills{display:flex;flex-direction:column;gap:0.45vh;justify-content:center;align-items:center;margin-top:0.15vh;}
+.loc-pill{background:rgba(20,47,67,0.85);border:1px solid rgba(255,255,255,0.14);color:var(--text);font-size:1.1vw;font-weight:600;padding:0.35vh 1.1vw;border-radius:999px;letter-spacing:0.02em;}
+.method-pill{background:rgba(217,164,65,0.16);border:1.5px solid var(--accent);color:var(--accent);font-size:1.05vw;font-weight:800;padding:0.35vh 1.1vw;border-radius:999px;letter-spacing:0.03em;box-shadow:0 0 14px rgba(217,164,65,0.18);}
+.row{display:flex;gap:1.4vw;justify-content:center;margin-top:0;}
+.pcard{position:relative;background:var(--card);border-radius:4px 4px 18px 18px;padding:1.6vh 1.5vw 1.3vh;min-width:12.2vw;text-align:center;border:2px solid transparent;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;}
 .pcard::before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:60%;height:16px;border-radius:50% 50% 0 0;background:var(--card);border:2px solid transparent;transition:background .25s;}
 .pcard.active::before{background:var(--card-active);border-color:var(--accent);}
 .pcard .pname{font-size:1.25vw;color:var(--muted);margin-bottom:0.4vh;font-weight:600;letter-spacing:0.02em;}
@@ -59,7 +59,7 @@ body{
 .pcard.active .pname{color:var(--accent);font-weight:800;}
 .next-tag{display:none;margin-top:0.5vh;font-size:0.78vw;font-weight:800;letter-spacing:0.08em;color:var(--bg);background:var(--accent);border-radius:999px;padding:0.2vh 0.75vw;}
 .pcard.active .next-tag{display:inline-block;}
-#infoIslami .pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.4vh 1.6vw 1.6vh;gap:0.3vh;}
+#infoIslami .pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5vh 1.5vw 1.1vh;gap:0.2vh;}
 #infoIslami .pcard .pname{margin-bottom:0;}
 .controls{display:flex;gap:1.4vw;flex-wrap:wrap;justify-content:center;}
 button,select{font-family:inherit;font-size:1.15vw;color:var(--text);background:var(--card);border:2px solid transparent;border-radius:12px;padding:1.3vh 1.4vw;cursor:pointer;appearance:none;}
@@ -80,7 +80,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
 @media (max-width:700px){
   html,body{height:auto;min-height:100dvh;}
   body{
-    overflow-y:auto;overflow-x:hidden;
+    height:auto;overflow-y:auto;overflow-x:hidden;
     padding:calc(2vh + env(safe-area-inset-top,0px)) 4.5vw calc(13vh + env(safe-area-inset-bottom,0px));
     gap:1.6vh;justify-content:flex-start;
   }
@@ -188,7 +188,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
 
   <div class="row" id="prayerRow"></div>
   <div class="row" id="infoIslami"></div>
-  <div class="status" id="statusMsg" style="font-size:0.9vw;opacity:0.85;line-height:1.45;">Free for the Ummah, not for sale<br>Copyright ©2026 by. @Alie_Ebes</div>
+  <div class="status" id="statusMsg" style="font-size:0.85vw;opacity:0.85;line-height:1.25;">Free for the Ummah, not for sale<br>Copyright ©2026 by. @Alie_Ebes</div>
 
   <button id="btnGear" class="gear-btn" aria-label="Pengaturan" title="Pengaturan">⚙️</button>
 
