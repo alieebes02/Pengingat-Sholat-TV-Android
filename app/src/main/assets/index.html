@@ -14,8 +14,8 @@ body{
   margin:0;background-color:var(--bg);
   background-image:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%),repeating-linear-gradient(45deg,transparent 0 38px,var(--pattern-line) 38px 40px,transparent 40px 78px),repeating-linear-gradient(-45deg,transparent 0 38px,var(--pattern-line) 38px 40px,transparent 40px 78px);
   color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  padding:2.2vh 5vw;padding-top:calc(2.2vh + env(safe-area-inset-top,0px));padding-bottom:calc(8.6vh + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column;justify-content:space-between;height:100vh;min-height:100%;gap:0.6vh;overflow:hidden;
+  padding:2.2vh 5vw;padding-top:calc(2.3vh + env(safe-area-inset-top,0px));padding-bottom:calc(7.6vh + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;justify-content:flex-start;height:100vh;min-height:100%;gap:1.15vh;overflow:hidden;
 }
 .topbar{display:flex;justify-content:space-between;align-items:flex-start;color:var(--muted);font-size:1.3vw;}
 .topbar .date{font-size:1.45vw;font-weight:600;color:var(--text);letter-spacing:0.01em;}
@@ -31,26 +31,26 @@ body{
 .moon-watermark circle:last-child{fill:var(--bg);}
 .skyline{position:fixed;left:0;right:0;bottom:4.8vh;width:100%;height:16vh;z-index:-1;opacity:0.16;pointer-events:none;}
 .skyline rect,.skyline path,.skyline circle{fill:var(--accent);}
-.frame-border{position:fixed;top:1.5vh;left:1.5vw;right:1.5vw;bottom:7.4vh;border:2px solid var(--accent);border-radius:6px;z-index:1;pointer-events:none;opacity:0.5;}
+.frame-border{position:fixed;top:1.5vh;left:1.5vw;right:1.5vw;bottom:6.6vh;border:2px solid var(--accent);border-radius:6px;z-index:1;pointer-events:none;opacity:0.5;}
 .frame-border::before{content:'';position:absolute;inset:6px;border:1px solid var(--accent);border-radius:4px;opacity:0.6;}
 .frame-corner{position:fixed;width:4vw;height:4vw;min-width:38px;min-height:38px;z-index:2;pointer-events:none;opacity:0.85;}
 .frame-corner path{fill:none;stroke:var(--accent);stroke-width:2.5;}
 .frame-corner circle{fill:var(--accent);}
 .frame-corner.tl{top:1.3vh;left:1.3vw;}
 .frame-corner.tr{top:1.3vh;right:1.3vw;transform:rotate(90deg);}
-.frame-corner.br{bottom:7.2vh;right:1.3vw;transform:rotate(180deg);}
-.frame-corner.bl{bottom:7.2vh;left:1.3vw;transform:rotate(270deg);}
-.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0.35vh;margin-top:0;padding-bottom:0;}
+.frame-corner.br{bottom:6.4vh;right:1.3vw;transform:rotate(180deg);}
+.frame-corner.bl{bottom:6.4vh;left:1.3vw;transform:rotate(270deg);}
+.hero{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0.38vh;margin-top:0.2vh;padding-bottom:0;}
 .hero .label{color:var(--muted);font-size:1.25vw;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;}
 .hero .name{font-family:Georgia,serif;font-weight:600;font-size:clamp(24px,4.2vw,6vh);color:var(--accent);line-height:1.05;}
 .hero .countdown{font-weight:800;font-size:clamp(30px,5.4vw,8.2vh);letter-spacing:0.04em;font-variant-numeric:tabular-nums;line-height:1.05;}
 .progress-wrap{width:min(34vw,440px);height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;margin:0.2vh 0;position:relative;}
 .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent-soft),var(--accent));border-radius:999px;box-shadow:0 0 12px var(--accent);transition:width 0.8s linear;}
-.meta-pills{display:flex;flex-direction:column;gap:0.85vh;justify-content:center;align-items:center;margin-top:0.2vh;}
+.meta-pills{display:flex;flex-direction:column;gap:0.75vh;justify-content:center;align-items:center;margin-top:0.2vh;}
 .loc-pill{background:rgba(20,47,67,0.85);border:1px solid rgba(255,255,255,0.14);color:var(--text);font-size:1.1vw;font-weight:600;padding:0.35vh 1.1vw;border-radius:999px;letter-spacing:0.02em;}
 .method-pill{background:rgba(217,164,65,0.16);border:1.5px solid var(--accent);color:var(--accent);font-size:1.05vw;font-weight:800;padding:0.35vh 1.1vw;border-radius:999px;letter-spacing:0.03em;box-shadow:0 0 14px rgba(217,164,65,0.18);}
-.row{display:flex;gap:1.4vw;justify-content:center;margin-top:-0.5vh;}
-.pcard{position:relative;background:var(--card);border-radius:4px 4px 18px 18px;padding:1.45vh 1.4vw 1.15vh;min-width:12.2vw;text-align:center;border:2px solid transparent;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;}
+.row{display:flex;gap:1.4vw;justify-content:center;margin-top:0.35vh;}
+.pcard{position:relative;background:var(--card);border-radius:4px 4px 18px 18px;padding:1.5vh 1.4vw 1.2vh;min-width:12.2vw;text-align:center;border:2px solid transparent;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;}
 .pcard::before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:60%;height:16px;border-radius:50% 50% 0 0;background:var(--card);border:2px solid transparent;transition:background .25s;}
 .pcard.active::before{background:var(--card-active);border-color:var(--accent);}
 .pcard .pname{font-size:1.25vw;color:var(--muted);margin-bottom:0.4vh;font-weight:600;letter-spacing:0.02em;}
@@ -59,8 +59,8 @@ body{
 .pcard.active .pname{color:var(--accent);font-weight:800;}
 .next-tag{display:none;margin-top:0.5vh;font-size:0.78vw;font-weight:800;letter-spacing:0.08em;color:var(--bg);background:var(--accent);border-radius:999px;padding:0.2vh 0.75vw;}
 .pcard.active .next-tag{display:inline-block;}
-#infoIslami{margin-top:0;}
-#infoIslami .pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.25vh 1.4vw 0.95vh;gap:0.15vh;}
+#infoIslami{margin-top:0.2vh;}
+#infoIslami .pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.45vh 1.4vw 1.1vh;gap:0.18vh;}
 #infoIslami .pcard .pname{margin-bottom:0;}
 .controls{display:flex;gap:1.4vw;flex-wrap:wrap;justify-content:center;}
 button,select{font-family:inherit;font-size:1.15vw;color:var(--text);background:var(--card);border:2px solid transparent;border-radius:12px;padding:1.3vh 1.4vw;cursor:pointer;appearance:none;}
@@ -189,7 +189,7 @@ button:focus,select:focus,input:focus,.pcard:focus{outline:none;border-color:var
 
   <div class="row" id="prayerRow"></div>
   <div class="row" id="infoIslami"></div>
-  <div class="status" id="statusMsg" style="font-size:0.82vw;opacity:0.85;line-height:1.2;margin-bottom:0.4vh;">Free for the Ummah, not for sale<br>Copyright ©2026 by. @Alie_Ebes</div>
+  <div class="status" id="statusMsg" style="font-size:0.84vw;opacity:0.85;line-height:1.25;margin-top:0.4vh;">Free for the Ummah, not for sale<br>Copyright ©2026 by. @Alie_Ebes</div>
 
   <button id="btnGear" class="gear-btn" aria-label="Pengaturan" title="Pengaturan">⚙️</button>
 
