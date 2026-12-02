@@ -308,7 +308,7 @@ function syncNative(){
   try{
     const ns=document.getElementById('selNada-subuh')?document.getElementById('selNada-subuh').value:'bawaan';
     const nl=document.getElementById('selNada-lainnya')?document.getElementById('selNada-lainnya').value:'bawaan';
-    const vol=document.getElementById('volSlider')?parseInt(document.getElementById('volSlider').value,10)||80:80;
+    const vol=document.getElementById('volSlider')?bacaVolAngka(document.getElementById('volSlider').value,80):80;
     Native.simpanPengaturan(selMetode.value,ns,nl,vol);
     Native.jadwalkanUlang();
   }catch(e){}
@@ -501,11 +501,12 @@ async function ambilNamaLokasi(lat,lng){
 }
 const volSlider=document.getElementById('volSlider');
 const volLabel=document.getElementById('volLabel');
-function getVolume(){return(parseInt(volSlider.value,10)||80)/100;}
-function updateVol(val){val=Math.max(0,Math.min(100,val));volSlider.value=val;if(volLabel)volLabel.textContent=val+'%';savePref('volume',val);syncNative();}
-updateVol(parseInt(loadPref('volume','80'),10)||80);
-document.getElementById('btnVolMin').addEventListener('click',()=>updateVol(parseInt(volSlider.value,10)-10));
-document.getElementById('btnVolPlus').addEventListener('click',()=>updateVol(parseInt(volSlider.value,10)+10));
+function bacaVolAngka(raw,fallback){const n=parseInt(raw,10);return isNaN(n)?fallback:Math.max(0,Math.min(100,n));}
+function getVolume(){return bacaVolAngka(volSlider.value,80)/100;}
+function updateVol(val){volSlider.value=bacaVolAngka(val,80);if(volLabel)volLabel.textContent=volSlider.value+'%';savePref('volume',volSlider.value);syncNative();}
+updateVol(bacaVolAngka(loadPref('volume','80'),80));
+document.getElementById('btnVolMin').addEventListener('click',()=>updateVol(bacaVolAngka(volSlider.value,80)-10));
+document.getElementById('btnVolPlus').addEventListener('click',()=>updateVol(bacaVolAngka(volSlider.value,80)+10));
 let actx=null;function nadaCtx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx;}
 function beep(freq,start,dur,type){const ctx=nadaCtx(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type||'sine';osc.frequency.value=freq;const vol=0.25*getVolume();gain.gain.setValueAtTime(0.0001,ctx.currentTime+start);gain.gain.exponentialRampToValueAtTime(Math.max(vol,0.0001),ctx.currentTime+start+0.05);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+start+dur);osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+start);osc.stop(ctx.currentTime+start+dur+0.05);}
 function mainkanBeep(){beep(523,0,0.5);beep(523,0.6,0.5);beep(523,1.2,0.5);}
