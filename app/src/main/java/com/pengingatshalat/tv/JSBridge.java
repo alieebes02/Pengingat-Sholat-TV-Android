@@ -49,6 +49,23 @@ public class JSBridge {
         e.putString("nada_lainnya", validasiNada(nadaLainnya));
         e.putInt("volume", volAman);
         e.apply();
+        terapkanVolumeKePlayerAktif(volAman);
+    }
+
+    @JavascriptInterface
+    public void aturVolume(int volume) {
+        int volAman = Math.max(0, Math.min(100, volume));
+        prefs().edit().putInt("volume", volAman).apply();
+        terapkanVolumeKePlayerAktif(volAman);
+    }
+
+    private void terapkanVolumeKePlayerAktif(int volAman) {
+        float v = Math.max(0f, Math.min(1f, volAman / 100f));
+        if (testPlayer != null) {
+            try {
+                testPlayer.setVolume(v, v);
+            } catch (Exception ignored) { }
+        }
     }
 
     @JavascriptInterface
@@ -122,7 +139,8 @@ public class JSBridge {
             tampilkanToast("File audio hilang dari penyimpanan: " + path);
             return;
         }
-        float vol = Math.max(0, Math.min(100, prefs().getInt("volume", 80))) / 100f;
+        float linearVol = Math.max(0, Math.min(100, prefs().getInt("volume", 80))) / 100f;
+        float vol = linearVol * linearVol;
         try {
             testPlayer = new MediaPlayer();
             testPlayer.setAudioAttributes(new AudioAttributes.Builder()

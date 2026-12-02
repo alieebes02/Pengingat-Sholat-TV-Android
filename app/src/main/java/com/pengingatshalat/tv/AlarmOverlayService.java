@@ -353,7 +353,9 @@ public class AlarmOverlayService extends Service {
         String kategori = kategoriNada(slot);
         String nada = prefs.getString("nada_" + kategori, "bawaan");
         String audioPath = prefs.getString("audio_path_" + kategori, null);
-        float vol = Math.max(0, Math.min(100, prefs.getInt("volume", 80))) / 100f;
+        int volPct = Math.max(0, Math.min(100, prefs.getInt("volume", 80)));
+        float linearVol = volPct / 100f;
+        float mpVol = linearVol * linearVol;
 
         if ("custom".equals(nada) && audioPath != null) {
             File f = new File(audioPath);
@@ -362,7 +364,7 @@ public class AlarmOverlayService extends Service {
                     mediaPlayer = new MediaPlayer();
                     mediaPlayer.setAudioAttributes(buatAudioAttributes());
                     mediaPlayer.setDataSource(audioPath);
-                    mediaPlayer.setVolume(vol, vol);
+                    mediaPlayer.setVolume(mpVol, mpVol);
                     mediaPlayer.setOnCompletionListener(mp -> tutupOverlayDanService());
                     mediaPlayer.prepare();
                     mediaPlayer.start();
@@ -384,7 +386,7 @@ public class AlarmOverlayService extends Service {
                 mediaPlayer.setAudioAttributes(buatAudioAttributes());
                 mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
                 afd.close();
-                mediaPlayer.setVolume(vol, vol);
+                mediaPlayer.setVolume(mpVol, mpVol);
                 mediaPlayer.setOnCompletionListener(mp -> tutupOverlayDanService());
                 mediaPlayer.prepare();
                 mediaPlayer.start();
@@ -398,7 +400,7 @@ public class AlarmOverlayService extends Service {
         }
 
         try {
-            int volume = (int) (vol * ToneGenerator.MAX_VOLUME);
+            int volume = volPct == 0 ? 0 : Math.max(1, (int) (mpVol * ToneGenerator.MAX_VOLUME));
             toneGenerator = new ToneGenerator(AudioManager.STREAM_ALARM, volume);
             int durasi = 400;
             int[] jeda = {0, 600, 1200};
