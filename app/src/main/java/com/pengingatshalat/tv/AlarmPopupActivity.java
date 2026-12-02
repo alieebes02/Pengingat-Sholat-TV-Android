@@ -214,7 +214,7 @@ public class AlarmPopupActivity extends Activity {
         String audioPath = prefs.getString("audio_path_" + kategori, null);
         int volPct = Math.max(0, Math.min(100, prefs.getInt("volume", 80)));
         float linearVol = volPct / 100f;
-        float mpVol = linearVol * linearVol;
+        float vol = volPct <= 0 ? 0f : (linearVol * linearVol);
 
         if ("custom".equals(nada) && audioPath != null) {
             File f = new File(audioPath);
@@ -223,10 +223,12 @@ public class AlarmPopupActivity extends Activity {
                     mediaPlayer = new MediaPlayer();
                     mediaPlayer.setAudioAttributes(buatAudioAttributes());
                     mediaPlayer.setDataSource(audioPath);
-                    mediaPlayer.setVolume(mpVol, mpVol);
+                    mediaPlayer.setVolume(vol, vol);
                     mediaPlayer.setOnCompletionListener(mp -> finish());
                     mediaPlayer.prepare();
-                    mediaPlayer.start();
+                    if (volPct > 0) {
+                        mediaPlayer.start();
+                    }
                     return;
                 } catch (Exception ignored) {
                     if (mediaPlayer != null) {
@@ -245,10 +247,12 @@ public class AlarmPopupActivity extends Activity {
                 mediaPlayer.setAudioAttributes(buatAudioAttributes());
                 mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
                 afd.close();
-                mediaPlayer.setVolume(mpVol, mpVol);
+                mediaPlayer.setVolume(vol, vol);
                 mediaPlayer.setOnCompletionListener(mp -> finish());
                 mediaPlayer.prepare();
-                mediaPlayer.start();
+                if (volPct > 0) {
+                    mediaPlayer.start();
+                }
                 return;
             } catch (Exception ignored) {
                 if (mediaPlayer != null) {
@@ -259,18 +263,20 @@ public class AlarmPopupActivity extends Activity {
         }
 
         try {
-            int volume = volPct == 0 ? 0 : Math.max(1, (int) (mpVol * ToneGenerator.MAX_VOLUME));
+            int volume = volPct <= 0 ? 0 : Math.max(1, (int) (vol * ToneGenerator.MAX_VOLUME));
             toneGenerator = new ToneGenerator(AudioManager.STREAM_ALARM, volume);
             int durasi = 400;
             int[] jeda = {0, 600, 1200};
-            for (int t : jeda) {
-                handler.postDelayed(() -> {
-                    try {
-                        if (toneGenerator != null) {
-                            toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, durasi);
-                        }
-                    } catch (Exception ignored) { }
-                }, t);
+            if (volPct > 0) {
+                for (int t : jeda) {
+                    handler.postDelayed(() -> {
+                        try {
+                            if (toneGenerator != null) {
+                                toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP, durasi);
+                            }
+                        } catch (Exception ignored) { }
+                    }, t);
+                }
             }
             autoFinish = this::finish;
             handler.postDelayed(autoFinish, jeda[jeda.length - 1] + durasi + 400);
